@@ -204,3 +204,8 @@
 - 8 findings: 3 High (missing DbContext spec, missing Auth spec, PlayerCharacter FK violation), 2 Medium, 3 Low
 - 12 recommendations for next issues (#11–#22)
 
+
+### 2026-04-05 — Spec #19 Enemy System Drafted
+- Revised spec #19 to align with enemy/encounter/loot requirements and AI action fulfillment.
+- Documented Autopilot vs Human DM approval, CQRS interfaces, API endpoints, Discord commands, and UI scope.
+- Created issue #19 and ADR note `.squad/decisions/inbox/doctor-spec19-retry.md`.
