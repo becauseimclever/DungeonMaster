@@ -4,7 +4,8 @@
     "documentationRules": {
       "companyName": "DungeonMaster",
       "copyrightText": "",
-      "xmlHeader": false
+      "xmlHeader": false,
+      "documentationCulture": "en-US"
     },
     "orderingRules": {
       "usingDirectivesPlacement": "outsideNamespace"
