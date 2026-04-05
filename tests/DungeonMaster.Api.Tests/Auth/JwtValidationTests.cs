@@ -1,17 +1,8 @@
-using System.IdentityModel.Tokens.Jwt;
 using System.Net;
 using System.Net.Http.Headers;
-using System.Security.Claims;
 using System.Text;
-using DungeonMaster.Api.Extensions;
+
 using DungeonMaster.Shared;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.AspNetCore.TestHost;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using Shouldly;
 
@@ -29,15 +20,15 @@ namespace DungeonMaster.Api.Tests.Auth;
 /// </summary>
 public class JwtValidationTests : IClassFixture<JwtAuthWebApplicationFactory>
 {
-    private const string ProtectedEndpoint = "/api/test/protected";
-    private const string DungeonMasterEndpoint = "/api/test/dungeon-master";
-
-    private readonly HttpClient _client;
+    public const string ProtectedEndpoint = "/api/test/protected";
+    public const string DungeonMasterEndpoint = "/api/test/dungeon-master";
 
     public JwtValidationTests(JwtAuthWebApplicationFactory factory)
     {
-        _client = factory.CreateClient();
+        Client = factory.CreateClient();
     }
+
+    public HttpClient Client { get; }
 
     [Fact]
     public async Task UnauthenticatedRequest_ToProtectedEndpoint_Returns401()
@@ -45,7 +36,7 @@ public class JwtValidationTests : IClassFixture<JwtAuthWebApplicationFactory>
         // Arrange — no Authorization header
 
         // Act
-        var response = await _client.GetAsync(ProtectedEndpoint);
+        var response = await Client.GetAsync(ProtectedEndpoint);
 
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
@@ -56,11 +47,11 @@ public class JwtValidationTests : IClassFixture<JwtAuthWebApplicationFactory>
     {
         // Arrange
         var token = TestJwtBuilder.CreateToken(roles: [AppRoles.Player]);
-        _client.DefaultRequestHeaders.Authorization =
+        Client.DefaultRequestHeaders.Authorization =
             new AuthenticationHeaderValue("Bearer", token);
 
         // Act
-        var response = await _client.GetAsync(ProtectedEndpoint);
+        var response = await Client.GetAsync(ProtectedEndpoint);
 
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
@@ -73,11 +64,11 @@ public class JwtValidationTests : IClassFixture<JwtAuthWebApplicationFactory>
         var token = TestJwtBuilder.CreateToken(
             roles: [AppRoles.Player],
             expires: DateTime.UtcNow.AddHours(-1));
-        _client.DefaultRequestHeaders.Authorization =
+        Client.DefaultRequestHeaders.Authorization =
             new AuthenticationHeaderValue("Bearer", token);
 
         // Act
-        var response = await _client.GetAsync(ProtectedEndpoint);
+        var response = await Client.GetAsync(ProtectedEndpoint);
 
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
@@ -88,11 +79,11 @@ public class JwtValidationTests : IClassFixture<JwtAuthWebApplicationFactory>
     {
         // Arrange — player role cannot access dungeon-master endpoint
         var token = TestJwtBuilder.CreateToken(roles: [AppRoles.Player]);
-        _client.DefaultRequestHeaders.Authorization =
+        Client.DefaultRequestHeaders.Authorization =
             new AuthenticationHeaderValue("Bearer", token);
 
         // Act
-        var response = await _client.GetAsync(DungeonMasterEndpoint);
+        var response = await Client.GetAsync(DungeonMasterEndpoint);
 
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
@@ -107,91 +98,13 @@ public class JwtValidationTests : IClassFixture<JwtAuthWebApplicationFactory>
         var token = TestJwtBuilder.CreateToken(
             roles: [AppRoles.Player],
             signingCredentials: new SigningCredentials(wrongKey, SecurityAlgorithms.HmacSha256));
-        _client.DefaultRequestHeaders.Authorization =
+        Client.DefaultRequestHeaders.Authorization =
             new AuthenticationHeaderValue("Bearer", token);
 
         // Act
-        var response = await _client.GetAsync(ProtectedEndpoint);
+        var response = await Client.GetAsync(ProtectedEndpoint);
 
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
-    }
-}
-
-/// <summary>
-/// Test factory that replaces Authentik JWT validation with an in-memory symmetric key.
-/// Adds minimal test endpoints so JWT middleware behaviour can be verified in isolation.
-/// </summary>
-public sealed class JwtAuthWebApplicationFactory : WebApplicationFactory<Program>
-{
-    private const string RequireDungeonMasterPolicy = "RequireDungeonMaster";
-
-    internal static readonly SymmetricSecurityKey TestSigningKey =
-        new(Encoding.UTF8.GetBytes("dungeon-master-test-secret-key-must-be-at-least-32-bytes!"));
-
-    protected override void ConfigureWebHost(IWebHostBuilder builder)
-    {
-        builder.ConfigureTestServices(services =>
-        {
-            // Replace production JWT auth (Authentik OIDC) with test-key JWT validation
-            services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-                .AddJwtBearer(opts =>
-                {
-                    opts.TokenValidationParameters = new TokenValidationParameters
-                    {
-                        ValidateIssuer = false,
-                        ValidateAudience = false,
-                        ValidateLifetime = true,
-                        ClockSkew = TimeSpan.Zero,
-                        RoleClaimType = ClaimTypes.Role,
-                        IssuerSigningKey = TestSigningKey,
-                    };
-                });
-
-            // Fails to compile until Rory implements AddAppAuthorization()
-            services.AddAppAuthorization();
-        });
-
-        builder.Configure(app =>
-        {
-            app.UseAuthentication();
-            app.UseAuthorization();
-
-            app.MapGet(
-                "/api/test/protected",
-                [Authorize] () => Results.Ok("ok"));
-
-            app.MapGet(
-                "/api/test/dungeon-master",
-                [Authorize(Policy = RequireDungeonMasterPolicy)] () => Results.Ok("ok"));
-        });
-    }
-}
-
-/// <summary>Helper that mints test JWTs signed with the factory's test key.</summary>
-internal static class TestJwtBuilder
-{
-    public static string CreateToken(
-        string[] roles,
-        DateTime? expires = null,
-        SigningCredentials? signingCredentials = null)
-    {
-        var claims = roles
-            .Select(r => new Claim(ClaimTypes.Role, r))
-            .Append(new Claim(ClaimTypes.NameIdentifier, "test-user"))
-            .ToList();
-
-        var handler = new JwtSecurityTokenHandler();
-        var descriptor = new SecurityTokenDescriptor
-        {
-            Subject = new ClaimsIdentity(claims),
-            Expires = expires ?? DateTime.UtcNow.AddHours(1),
-            SigningCredentials = signingCredentials
-                ?? new SigningCredentials(
-                    JwtAuthWebApplicationFactory.TestSigningKey,
-                    SecurityAlgorithms.HmacSha256),
-        };
-
-        return handler.WriteToken(handler.CreateToken(descriptor));
     }
 }

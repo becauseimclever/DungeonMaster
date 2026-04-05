@@ -1,4 +1,5 @@
 using System.Security.Claims;
+
 using DungeonMaster.Api.Extensions;
 using DungeonMaster.Shared;
 using Microsoft.AspNetCore.Authorization;
@@ -16,31 +17,9 @@ namespace DungeonMaster.Api.Tests.Auth;
 /// </summary>
 public class AuthorizationPolicyTests
 {
-    private const string RequireDungeonMasterPolicy = "RequireDungeonMaster";
-    private const string RequirePlayerPolicy = "RequirePlayer";
-    private const string RequireAdminPolicy = "RequireAdmin";
-
-    private static IAuthorizationService BuildAuthorizationService()
-    {
-        var services = new ServiceCollection();
-        services.AddLogging();
-
-        // Fails to compile until Rory implements AddAppAuthorization()
-        services.AddAppAuthorization();
-
-        return services.BuildServiceProvider().GetRequiredService<IAuthorizationService>();
-    }
-
-    private static ClaimsPrincipal CreateUser(params string[] roles)
-    {
-        var claims = roles
-            .Select(r => new Claim(ClaimTypes.Role, r))
-            .Append(new Claim(ClaimTypes.NameIdentifier, "test-user"))
-            .ToList();
-
-        var identity = new ClaimsIdentity(claims, authenticationType: "Test");
-        return new ClaimsPrincipal(identity);
-    }
+    public const string RequireDungeonMasterPolicy = "RequireDungeonMaster";
+    public const string RequirePlayerPolicy = "RequirePlayer";
+    public const string RequireAdminPolicy = "RequireAdmin";
 
     [Fact]
     public async Task RequireDungeonMasterPolicy_UserWithDungeonMasterRole_Authorized()
@@ -124,5 +103,27 @@ public class AuthorizationPolicyTests
 
         // Assert
         result.Succeeded.ShouldBeFalse();
+    }
+
+    private static IAuthorizationService BuildAuthorizationService()
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+
+        // Fails to compile until Rory implements AddAppAuthorization()
+        services.AddAppAuthorization();
+
+        return services.BuildServiceProvider().GetRequiredService<IAuthorizationService>();
+    }
+
+    private static ClaimsPrincipal CreateUser(params string[] roles)
+    {
+        var claims = roles
+            .Select(r => new Claim(ClaimTypes.Role, r))
+            .Append(new Claim(ClaimTypes.NameIdentifier, "test-user"))
+            .ToList();
+
+        var identity = new ClaimsIdentity(claims, authenticationType: "Test");
+        return new ClaimsPrincipal(identity);
     }
 }
