@@ -138,3 +138,25 @@
 
 **River (DevOps):** CI pipelines are live. Verify coverage enforcement works (80% line / 90% branch). Monitor PR builds for any infrastructure issues. Pi 5 deployment is downstream (Wave 3+). Current focus: watch for multi-arch Docker builds and chiseled image performance.
 
+### 2025-01-21 — Spec #9 Revised: Constrained Character Options Architecture
+
+- Revised spec #9 (Character Sheet Setup) to use constrained selection lists for class and race instead of free-text fields.
+- **Architectural Decision:** CharacterClass and CharacterRace are standalone reference data in Core domain (Option B chosen over ruleset-dependent or spec-local placement).
+- **Rationale:** Simpler, cleaner separation of concerns. Classes/races are foundational D&D concepts that don't require tight coupling to rulesets. YAGNI principle applied — don't over-engineer for hypothetical ruleset-specific class lists.
+- **Key Changes to Spec #9:**
+  - CharacterSheet entity: `Race` and `Class` string fields → `CharacterRaceId` and `CharacterClassId` Guid FK fields
+  - New entities: `CharacterClass` (Id, Name, Description, HitDie, IsAvailable, timestamps) and `CharacterRace` (Id, Name, Description, IsAvailable, timestamps)
+  - IsAvailable flag pattern (from spec #6 Item Catalog) gates player selection during character creation
+  - Placeholder seed data: 5 classes (Fighter, Wizard, Rogue, Cleric, Ranger), 5 races (Human, Elf, Dwarf, Halfling, Half-Orc) — all IsAvailable=true
+  - Real D&D 5e SRD data populated later by Human DM via management UI
+  - Discord flow updated: 3-step flow (modal → SelectMenuComponent message → modal) due to Discord API constraint (SelectMenuComponents cannot appear inside modals)
+  - New API endpoints: `/api/character-options/classes` and `/api/character-options/races` (CRUD + `?available=true` filter)
+  - Management UI scope expanded: CharacterClassList, CharacterClassDetail, CharacterRaceList, CharacterRaceDetail pages with IsAvailable toggle
+  - Test scenarios updated: IsAvailable gating, Discord SelectMenu population, duplicate name validation, delete-referenced-entity conflict, seed data verification
+- **Discord API Constraint Documented:** SelectMenuComponent cannot appear inside modals (Discord platform limitation). Character creation flow split into 3 steps: Step 1 modal (Name, Background text inputs), Step 2 message (Class and Race SelectMenuComponents), Step 3 modal (ability scores). This constraint applies to all future Discord interaction flows.
+- **Spells:** Deferred to future spec. Current spec stores spell names as JSON text array; future inventory/spell management spec will migrate to FK references to Item Catalog (Spell type).
+- **ADR Created:** `.squad/decisions/inbox/the-doctor-character-options-adr.md` documents all 5 architectural decisions: CharacterClass/Race placement (Option B), Discord SelectMenuComponent constraint, IsAvailable pattern application, seed data strategy, spells deferral.
+- **Cross-Spec Impact:** Spec #5 (Ruleset Management) does NOT need revision — CharacterClass/Race are independent of rulesets. Spec #9's Dependencies section updated to note dependency on spec #6 (Item Catalog for available spells).
+- **GitHub Issue Updated:** Issue #9 comment added summarizing spec revision.
+- **Commit:** `docs: revise spec #9 — constrained character options, CharacterClass/Race entities, seed data`
+
