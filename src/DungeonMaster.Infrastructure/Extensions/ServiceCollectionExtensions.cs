@@ -1,0 +1,30 @@
+using DungeonMaster.Core.Repositories;
+using DungeonMaster.Infrastructure.Data;
+using DungeonMaster.Infrastructure.Repositories;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace DungeonMaster.Infrastructure.Extensions;
+
+/// <summary>Extension methods for registering infrastructure services.</summary>
+public static class ServiceCollectionExtensions
+{
+    /// <summary>Registers EF Core DbContext and repository implementations.</summary>
+    /// <param name="services">The service collection.</param>
+    /// <param name="configuration">Application configuration used to read <c>DATABASE_URL</c>.</param>
+    /// <returns>The updated service collection.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>DATABASE_URL</c> is not configured.</exception>
+    public static IServiceCollection AddInfrastructure(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        var connectionString = configuration["DATABASE_URL"]
+            ?? throw new InvalidOperationException("DATABASE_URL environment variable is not configured.");
+
+        services.AddDbContext<DungeonMasterDbContext>(opts => opts.UseNpgsql(connectionString));
+        services.AddScoped(typeof(IRepository<>), typeof(EfRepository<>));
+
+        return services;
+    }
+}

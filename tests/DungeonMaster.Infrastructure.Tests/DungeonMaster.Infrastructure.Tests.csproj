@@ -10,6 +10,9 @@
 
   <ItemGroup>
     <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.5" />
+    <PackageReference Include="Microsoft.Extensions.Configuration" Version="10.0.5" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.5" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="Moq" Version="4.20.72" />
     <PackageReference Include="Shouldly" Version="4.3.0" />
@@ -23,6 +26,17 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\DungeonMaster.Infrastructure\DungeonMaster.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <!-- Stub files referencing types not yet implemented (future specs). Excluded until dependencies are ready. -->
+  <ItemGroup>
+    <Compile Remove="Actions\AwardExperienceActionHandlerTests.cs" />
+    <Compile Remove="Actions\CreateNarrativeFlagActionHandlerTests.cs" />
+    <Compile Remove="Actions\GiveItemActionHandlerTests.cs" />
+    <Compile Remove="Actions\RollDiceActionHandlerTests.cs" />
+    <Compile Remove="Actions\TriggerEncounterActionHandlerTests.cs" />
+    <Compile Remove="Locations\LocationEngineTests.cs" />
+    <Compile Remove="Narrative\OllamaNarrativeEngineTests.cs" />
   </ItemGroup>
 
 </Project>
