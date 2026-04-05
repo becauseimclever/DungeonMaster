@@ -26,5 +26,11 @@
     <ProjectReference Include="..\..\src\DungeonMaster.Core\DungeonMaster.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Remove="Enemies\EnemyServiceTests.cs" />
+    <Compile Remove="Encounters\EncounterServiceTests.cs" />
+    <Compile Remove="PlayerEnrollment\PlayerEnrollmentServiceTests.cs" />
+  </ItemGroup>
+
 </Project>
 

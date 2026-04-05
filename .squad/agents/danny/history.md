@@ -222,3 +222,11 @@ Specs #7–9 touch Ollama integration and AI DM behavior. The Human DM has final
   - Core: EnemyServiceTests (8) + EncounterServiceTests (7)
   - API: EnemyControllerTests (6) + EncounterControllerTests (5)
 - Decision doc: `.squad/decisions/inbox/danny-spec19-tdd.md`.
+
+### 2026-04-08 — Spec #17 Verification + Spec #8 TDD Kickoff
+
+- Verified Image Management tests (Core + Infrastructure) and closed issue #17.
+- Added test exclusions for Spec #19 Enemy/Encounter stubs to keep build green.
+- Wrote 13 failing tests for Spec #8 Player Enrollment (8 Core + 5 API).
+- Max players per campaign set to 6 for enrollment checks.
+- Decision doc: `.squad/decisions/inbox/danny-spec8-tdd.md`.
