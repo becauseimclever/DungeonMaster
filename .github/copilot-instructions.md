@@ -35,6 +35,8 @@ The Discord bot uses **Ollama** (running locally on the host PC) for natural lan
 - Every feature, endpoint, service, component, and bot command has tests.
 - **xUnit** for all non-component tests.
 - **bUnit** for all Blazor component tests.
+- **Moq** for all mocks and stubs. No NSubstitute, FakeItEasy, or other mocking libraries.
+- Test assertions via **Shouldly** or plain xUnit assertions. **FluentAssertions is banned** (transitioning to paid licence).
 - Test naming convention: `MethodName_StateUnderTest_ExpectedBehavior`
 - Arrange / Act / Assert structure — always.
 - No magic values in tests — use named constants or builder patterns.
@@ -128,9 +130,14 @@ All services registered via .NET DI. Constructor injection everywhere. No servic
 
 Data access via repositories implementing interfaces from `DungeonMaster.Core`. EF Core implementations live in `DungeonMaster.Infrastructure`.
 
-### Mediator (CQRS-lite)
+### Mediator / CQRS
 
-Commands and queries separated. Use MediatR or a lightweight equivalent to decouple API controllers from business logic.
+**CQRS is mandatory on all APIs.** Commands mutate state; queries read state — never mix.
+
+- Implement CQRS directly (command/query handler classes) without MediatR by default.
+- **Do NOT add MediatR** unless the project will fully exploit its pipeline, notification, and polymorphic dispatch features throughout. The default answer is no MediatR.
+- If MediatR is ever approved, that decision must be recorded in `.squad/decisions.md` first.
+- All API endpoints follow REST best practices: correct HTTP verbs (`GET`/`POST`/`PUT`/`PATCH`/`DELETE`), appropriate status codes, resource-based URL naming.
 
 ### Ollama Integration
 
@@ -141,7 +148,25 @@ Commands and queries separated. Use MediatR or a lightweight equivalent to decou
 
 ---
 
-## Deployment Rules
+## NuGet Licensing Policy
+
+- **All packages must be MIT, Apache 2.0, or a compatible permissive licence.** Any package with a different licence requires explicit approval from Fortinbra before use.
+- **Banned packages** (licence transitioning to paid — do not use under any circumstances):
+  - `FluentAssertions` — use Shouldly or plain xUnit assertions
+  - `AutoMapper` — write explicit mapping methods or use `Mapperly` (MIT, source-generator)
+- **Restricted packages** (require explicit justification and team decision):
+  - `MediatR` — see CQRS section above
+- **Approved mocking library:** `Moq` only.
+
+---
+
+## StyleCop Configuration
+
+- Use the **latest beta/preview** version of `StyleCop.Analyzers` in `Directory.Build.props`.
+- `SA1633` (file header / copyright notice) **must be disabled** — no copyright headers on any file.
+- All other StyleCop rules apply unless explicitly suppressed with justification.
+
+---
 
 - **Local development**: Run natively with `dotnet run`. No Docker.
 - **Production**: Docker container on Raspberry Pi 5.
