@@ -42,11 +42,28 @@
 
 ### 2026-04-05 — Cross-team context from Wave 1-2 completion
 
-- **River completed Spec #2** (ci.yml, docker-build-publish.yml, release.yml, Dockerfiles): CI/CD is live. All PRs now trigger workflows with coverage enforcement (80% line / 90% branch). Build verification happens automatically.
-- **Danny completed test infrastructure** (Moq 4.20.72, Shouldly 4.3.0, bUnit 2.7.2): All test projects can now run with proper mocking and assertions. Placeholder tests passing. Ready for feature specs.
-- **Solution file is `.slnx` (not `.sln`)** — confirmed native format for .NET 10. All of Danny's and future agents' commands will use `DungeonMaster.slnx`.
-- **Human DM override is foundational** — All specs touching AI DM (Missy's work) must include override mechanisms for the Human DM.
-- **Next wave:** Clara replaces Bootstrap + enforces code-behind. The Doctor delivers specs #3–9. Danny writes failing tests from Test Scenarios section of specs before implementation.
+- **Clara completed Wave 2:** Custom CSS framework built (10 files, complete design token contract), Bootstrap purged (60k lines), code-behind pattern enforced, VS Code dark+ and light+ themes implemented. All UI foundation locked. Focus now on component implementation (specs #3–6 pending approval).
+- **Danny completed test infrastructure:** Moq 4.20.72, Shouldly 4.3.0, bUnit 2.7.2 all integrated. Placeholder tests passing (5 test projects discoverable). Ready for feature test implementation.
+- **The Doctor completed specs #3–9:** All 9 specs written (specs #3–9 are Draft, pending approval). Specs #4 (World Building) and #5 (Ruleset Management) define domain entities you'll need to implement via EF Core migrations. Both use singleton pattern (World, HouseRules) — ensure migrations support upsert.
+- **Specs #4 & #5 domain entities:**
+  - Spec #4: World singleton, Regions, Factions, NPCs, Player Characters (all fed to Ollama via markdown fields)
+  - Spec #5: D&D 5e base ruleset (pre-seeded, read-only) + custom rulesets + HouseRules singleton
+  - Pattern: Singleton entities use GET-initializes-if-missing, PUT-updates pattern (no DELETE)
+  - Markdown fields preserved verbatim for Ollama consumption
+- **Specs #7–9 depend on your work:** Campaign Initialization (#7) → Player Enrollment (#8) → Character Sheet Setup (#9). All require domain models from specs #4, #5. Spec #9 requires EF Core owned entity for AbilityScores (6 columns with `AbilityScores_` prefix, no separate table).
+- **Human DM override is foundational:** This affects your implementation strategy. Ollama outputs are proposals; Human DM can override at any point. Future specs will detail override mechanisms.
+- **Next wave:** Danny writes failing tests. You implement to pass. Clara builds UI. River's CI verifies coverage (80% line / 90% branch).
+
+### 2026-04-05 — Wave 2 Complete: All Specs Written, Ready for Approval
+
+**Status:** Foundation is solid. All 9 specs drafted. Specs #3–9 pending The Doctor's approval pass. Once approved, Danny will write failing tests, and you can begin backend implementation.
+
+**Critical dependencies for your implementation:**
+- Spec #4 (World Building) and #5 (Ruleset Management) define your core domain
+- Both use singleton entity pattern — upsert in migrations
+- Markdown fields go to Ollama; preserve verbatim
+- Spec #7 (Campaign) requires Postgres unique partial index (`WHERE Status = 'Active'`)
+- Spec #9 (Character Sheet) requires EF Core owned entity (AbilityScores)
 
 ### 2026-04-05 — Project Inception
 

@@ -47,3 +47,41 @@
 - **Human DM override is foundational** — This affects game design. Specs from The Doctor will include requirements for overridable AI DM behavior. Flag any specs that mention AI DM / Ollama / combat adjudication.
 - **Next wave:** The Doctor delivers specs #3–9. You'll read Test Scenarios and write failing tests before Rory/Clara implement. River's CI automatically verifies coverage.
 
+### 2026-04-05 — Specs #3–9 Authored by The Doctor (Pending Approval)
+
+**Status:** All 9 specs now written and in the squad folder (specs #3–9 are Draft). The Doctor has signaled they are ready for your TDD kickoff ceremonies once approved.
+
+**What this means for you:**
+Once The Doctor approves specs #3–9, you will:
+1. Read each spec thoroughly (especially Test Scenarios section)
+2. Run a TDD Kickoff ceremony for each spec (schedule session with Rory/Clara/Missy)
+3. Write failing tests from the Test Scenarios **before** implementation begins
+4. Hold the implementation gate — Rory and Clara don't code until tests are ready
+
+**Specs #3–6 depend on each other:**
+- Spec #3 (UI Shell) is the foundation — nav, titlebar, right panel, themes
+- Spec #4 (World Building) — uses the UI Shell as base layout
+- Spec #5 (Ruleset Management) — uses the UI Shell as base layout
+- Spec #6 (Item Catalog) — uses the UI Shell as base layout
+
+**Specs #7–9 form a dependency chain:**
+- Spec #7 (Campaign Initialization) — `/campaign` slash commands
+- Spec #8 (Player Enrollment) — `/campaign invite` and button interactions (depends on #7)
+- Spec #9 (Character Sheet Setup) — `/character create` modals (depends on #8)
+
+**For your test implementation:**
+- Test categories must exclude: `E2E`, `Performance`, `ExternalDependency` (River's CI filters these out)
+- xUnit assertions: use Shouldly or plain xUnit (FluentAssertions banned)
+- Mocking: Moq only (no NSubstitute, FakeItEasy)
+- bUnit component tests: Clara's code-behind pattern enables correct component instrumentation
+- Coverage gates: 80% line / 90% branch (River's CI enforces this on every PR)
+
+**New wrinkle: Human DM override directive**
+Specs #7–9 touch Ollama integration and AI DM behavior. The Human DM has final say over AI output at all times. Watch for override mechanisms in specs — these need test scenarios too.
+
+**Coordination:**
+- Rory owns domain logic and backend (Core, Infrastructure, API, Bot handlers)
+- Clara owns UI presentation (Blazor components, styling)
+- You own test quality gates (coverage, correctness, TDD discipline)
+- Your test scenarios unlock their implementation paths
+

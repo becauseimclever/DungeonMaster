@@ -89,3 +89,52 @@
 - **ADR created**: `.squad/decisions/inbox/the-doctor-specs-7-9-adr.md` documents all 5 architectural decisions with rationale, consequences, alternatives considered, and implementation notes.
 - **Status**: All three specs are **Draft**. Pending approval before Danny writes tests.
 
+### 2026-04-05 — Wave 2 Complete: Foundation Built, All 9 Specs Written
+
+**Checkpoint:** Full project foundation now in place — 11 projects build clean, all tests passing, 9 specs written (all Draft). Ready for approval pass and TDD implementation phase.
+
+**Build & Test Baseline:**
+- Solution file: `.slnx` (native .NET 10 format)
+- All 11 projects build clean (0 errors, 0 warnings)
+- All 5 test projects passing (baseline tests verified)
+- Code analysis enforced (TreatWarningsAsErrors, StyleCop beta)
+- Test infrastructure installed: xUnit, Moq, Shouldly, bUnit
+
+**Feature Specs Written (9 total, all Draft):**
+1. Specs #1–2: Foundation (approved Wave 1) — solution structure, CI/CD pipelines
+2. Specs #3–6: UI & Content (drafted Wave 2) — shell, world building, rulesets, items
+3. Specs #7–9: Discord Bot (drafted Wave 2) — campaigns, player enrollment, characters
+
+**UI Foundation Locked Down:**
+- Bootstrap purged (60k lines deleted)
+- Custom CSS framework built (10 files, complete design token contract)
+- VS Code dark+ and light+ themes implemented
+- Code-behind pattern enforced on all Razor components
+- Theming via CSS custom properties (no hardcoded colors)
+
+**Architectural Standards Established:**
+- CQRS without MediatR (direct handler invocation)
+- Repository pattern (Core interfaces, Infrastructure implementations)
+- Markdown everywhere (all rich-text uses markdown for Ollama consumption)
+- IsAvailable flag (content gating without deletion)
+- Human DM override directive (foundational constraint — captured)
+
+**Next Phase (Wave 3): Approval → Implementation**
+1. The Doctor approves or revises specs #3–9
+2. Danny writes failing tests (TDD Kickoff ceremonies)
+3. Rory/Clara implement to pass tests
+4. River monitors CI/coverage
+5. Missy integrates Ollama once core domain is implemented
+
+**For each agent:**
+
+**Danny (Tester):** Specs #3–9 are ready for you. Once The Doctor approves, run TDD Kickoff on each spec (read Test Scenarios, write failing tests, hold implementation gate). Your test coverage reports feed River's CI enforcement (80% line / 90% branch). Human DM override directive creates new test scenarios — watch for override mechanisms in specs.
+
+**Rory (Backend):** Specs #4 (World Building) and #5 (Ruleset Management) define your core domain entities. Both are singletons — implement upsert pattern in migrations. Spec #7 (Campaign Initialization) requires Postgres unique partial index (`WHERE Status = 'Active'`). Spec #9 (CharacterSheet) requires EF Core owned entity for AbilityScores (column prefixes, no separate table). Watch for Bot layer authorization checks in specs #7–#9 — Core never validates Discord roles.
+
+**Clara (Frontend):** Specs #3–6 define your UI implementation. Spec #3 (UI Shell) is your foundation — once approved, Danny writes UI shell tests, and you implement collapsible nav, titlebar, theme toggle, right panel. CSS framework is locked; focus is now on component layout and interaction. Theme system is final (dark + light via `.theme-dark`/`.theme-light` classes). Markdown preview component needed for specs #4, #5, #6.
+
+**Missy (AI/NLP):** Your integration is downstream — specs describe content that will reach Ollama (Markdown fields: World.CreationLore, PC.Backstory, Rules text, Item descriptions). Human DM override directive applies — Ollama generates proposals, Human DM has final say. Future specs will detail narrative pipeline and combat adjudication. Watch for `IsAvailable` flag (only visible content goes to Ollama).
+
+**River (DevOps):** CI pipelines are live. Verify coverage enforcement works (80% line / 90% branch). Monitor PR builds for any infrastructure issues. Pi 5 deployment is downstream (Wave 3+). Current focus: watch for multi-arch Docker builds and chiseled image performance.
+

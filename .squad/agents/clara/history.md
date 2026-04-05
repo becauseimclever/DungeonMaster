@@ -17,3 +17,162 @@
 - Project layout: `DungeonMaster.Web` for Blazor WASM app. Tests in `DungeonMaster.Web.Tests`.
 - Management UI controls: campaigns, adventurers, story configuration for the Gallanthia Discord bot.
 - Fortinbra wants a custom CSS framework — themeable and not tied to any existing design system.
+
+### 2026-04-05 — Wave 2: Custom CSS Framework Foundation (commit 870c00a)
+
+**Completed:** Purged Bootstrap, established custom CSS framework, enforced code-behind pattern.
+
+#### Bootstrap Artifacts Removed
+- Entire `wwwroot/lib/bootstrap/` directory (60+ files deleted)
+- `wwwroot/sample-data/weather.json`
+- Template sample pages: `Counter.razor`, `Weather.razor`
+- Scoped CSS files: `MainLayout.razor.css`, `NavMenu.razor.css`
+- Bootstrap references removed from `index.html`
+
+#### CSS Architecture Established
+**File structure:**
+```
+wwwroot/css/
+├── dm-framework.css         (main import manifest)
+├── variables/
+│   └── tokens.css           (CSS custom properties — design tokens)
+├── base/
+│   ├── reset.css            (minimal CSS reset)
+│   └── typography.css       (heading & text styles)
+├── layout/
+│   ├── shell.css            (app shell structure)
+│   ├── titlebar.css         (fixed titlebar component)
+│   ├── nav.css              (sidebar navigation — collapsible)
+│   └── content.css          (main content area)
+└── themes/
+    ├── default.css          (dark/arcane theme — default)
+    └── light.css            (light theme variant)
+```
+
+**Design tokens in `tokens.css`:**
+- Colour palette (primary, surface, on-surface, semantic colours)
+- Typography scale (font families, sizes)
+- Spacing scale (1-16 units)
+- Layout constants (nav width, titlebar height, right panel width)
+- Border/shadow tokens
+- Transition durations
+- Z-index scale
+
+**Class naming convention:** `.dm-*` prefix for all framework classes (e.g., `.dm-shell`, `.dm-titlebar`, `.dm-nav__item`).
+
+#### Code-Behind Files Created
+All `.razor` files now paired with `.razor.cs`:
+- `App.razor.cs` — root application component
+- `Layout/MainLayout.razor.cs` — main layout shell
+- `Layout/NavMenu.razor.cs` — navigation menu
+- `Pages/Home.razor.cs` — home page placeholder
+
+All code-behind files follow namespace conventions and include XML doc comments for StyleCop compliance.
+
+#### Templates Updated
+- `MainLayout.razor` — uses `.dm-shell`, `.dm-titlebar`, `.dm-nav`, `.dm-content` semantic classes
+- `NavMenu.razor` — stripped to single `.dm-nav__item` placeholder link
+- `Home.razor` — minimal "DungeonMaster" heading + welcome text
+- `index.html` — references `dm-framework.css` and `app.css` (loading/error UI styles)
+
+#### Build Status
+- **Exit code:** 0
+- **Errors:** 0
+- **Warnings:** 0
+- **Build time:** 3.6s (Release mode, no incremental)
+
+#### For Danny (Web.Tests bUnit setup)
+- All `.razor` components now have `.razor.cs` code-behind stubs
+- No inline `@code` blocks exist (except future event handlers in code-behind)
+- bUnit component tests can reference `DungeonMaster.Web.{Namespace}.{ComponentName}` partial classes
+- StyleCop compliance verified — XML docs on all public types
+
+#### For Wave 3 (UI Shell implementation — spec #3)
+- CSS framework is ready for component styling
+- Layout shell (`dm-shell`, `dm-titlebar`, `dm-nav`, `dm-content`) established
+- Nav collapse logic can be added to `NavMenu.razor.cs` (currently no state)
+- Theming system ready: add `.theme-light` or `.theme-default` class to `<body>` or root `<div>` to switch themes
+- CascadingParameter theming implementation pending (Wave 3+)
+- Component library starts from scratch — no Bootstrap contamination
+
+#### Notes
+- `app.css` kept for Blazor loading/error UI styles (uses CSS custom properties for theming)
+- `.dm-nav__item.active` class applied automatically by Blazor's `<NavLink>` component
+- Dark theme is default (no theme class required — tokens.css sets dark values)
+- Light theme available via `.theme-light` class override
+
+### 2026-04-05 — VS Code Theme System (commit bf69b46)
+
+**Completed:** Migrated theme system to VS Code-inspired color palettes for dark and light themes.
+
+#### Theme Token Structure
+- **Default (dark) theme:** `:root` in `tokens.css` now defines VS Code dark+ color palette
+- **Theme classes:** `.theme-dark` and `.theme-light` classes override `:root` tokens
+- **Renamed:** `themes/default.css` → `themes/dark.css` (class changed from `.theme-default` to `.theme-dark`)
+- **New tokens added:**
+  - `--dm-color-surface-active` — for active/selected item highlights
+  - `--dm-color-selection` — for text/element selection backgrounds
+
+#### VS Code Dark+ Color Mapping
+- Primary blue accent: `#007acc` (VS Code's signature blue)
+- Editor background: `#1e1e1e` (mapped to `--dm-color-surface`)
+- Sidebar background: `#252526` (mapped to `--dm-color-surface-raised`)
+- Panel background: `#2d2d30` (mapped to `--dm-color-surface-overlay`)
+- Active highlight: `#37373d` (mapped to `--dm-color-surface-active`)
+- Primary text: `#d4d4d4` (mapped to `--dm-color-on-surface`)
+- Muted text: `#858585` (mapped to `--dm-color-on-surface-muted`)
+- Border: `#3e3e42` (mapped to `--dm-border-color`)
+- Link/accent: `#3794ff` (mapped to `--dm-color-accent`)
+- Selection: `#264f78` (mapped to `--dm-color-selection`)
+
+#### VS Code Light+ Color Mapping
+- Same blue accent: `#007acc` (consistent across themes)
+- Editor background: `#ffffff` (mapped to `--dm-color-surface`)
+- Sidebar background: `#f3f3f3` (mapped to `--dm-color-surface-raised`)
+- Panel background: `#ececec` (mapped to `--dm-color-surface-overlay`)
+- Active highlight: `#e4e6f1` (mapped to `--dm-color-surface-active`)
+- Primary text: `#333333` (mapped to `--dm-color-on-surface`)
+- Muted text: `#717171` (mapped to `--dm-color-on-surface-muted`)
+- Border: `#e0e0e0` (mapped to `--dm-border-color`)
+- Selection: `#add6ff` (mapped to `--dm-color-selection`)
+- Adjusted shadow values for lighter backgrounds
+
+#### Theme Class Naming
+- `.theme-dark` — dark theme (VS Code dark+ inspired, default)
+- `.theme-light` — light theme (VS Code light+ inspired)
+- Both themes imported in `dm-framework.css` for availability
+- Default theme values set in `:root` tokens.css match `.theme-dark` exactly
+
+#### Build Verification
+- Build succeeded: 0 errors, 0 warnings
+- All CSS files valid and imported correctly
+
+### 2026-04-05 — VS Code Theme System Complete (commit bf69b46)
+
+**Final state:** Theme system is complete and final. Both dark and light themes use VS Code's proven color palettes.
+
+**Key facts for future work:**
+- `.theme-dark` class applies dark theme (VS Code dark+)
+- `.theme-light` class applies light theme (VS Code light+)
+- dm-framework.css imports both themes at the end
+- New tokens added: `--dm-color-surface-active` and `--dm-color-selection`
+- No more color changes planned — focus now on component implementation (spec #3 UI Shell)
+
+**For Rory & Danny:**
+- All components must use CSS custom properties only — no hardcoded colors
+- Component CSS can assume theme tokens are available (inherited from `:root` or overridden by `.theme-dark`/`.theme-light`)
+- Danny: include theme-switching tests in UI Shell spec tests (bUnit can swap theme class and verify colors)
+
+### 2026-04-05 — Specs #3–9 Authored by The Doctor (Pending Approval)
+
+**Status:** All 9 specs now written. Specs #1–2 approved (Wave 1). Specs #3–9 are **Draft**, awaiting The Doctor's approval pass before Danny writes tests.
+
+**For Danny (TDD Kickoff):**
+Once The Doctor approves specs #3–9, Danny will run TDD Kickoff ceremonies for each. Danny reads the Test Scenarios section and writes failing tests BEFORE Rory/Clara implement.
+
+**For Rory (Backend Implementation):**
+Specs #4 (World Building) and #5 (Ruleset Management) define the domain entities Rory will implement via EF Core. Both use singleton pattern (World, HouseRules) — ensure migrations support single-row upsert.
+
+**For Missy (AI Integration):**
+Specs #4, #5, #6 define content that will be fed to Ollama. All markdown rich-text fields go to Ollama verbatim. Human DM override directive applies — Ollama outputs are proposals, Human DM has final say.
+

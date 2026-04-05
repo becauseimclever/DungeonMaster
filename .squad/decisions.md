@@ -205,6 +205,104 @@ Specs are approved by The Doctor before implementation. Danny reads the Test Sce
 
 ---
 
+### 2026-04-05: VS Code Theme System — Color Mapping Decision
+
+**Date:** 2026-04-05  
+**Author:** Clara  
+**Status:** Implemented (commit bf69b46)
+
+**Summary:** Adopted VS Code's dark+ and light+ color palettes as the foundation for the custom CSS framework's theme system.
+
+#### Design Token Mapping
+
+**Dark Theme (Default)**
+- Primary blue: `#007acc`, Surface: `#1e1e1e`, Sidebar: `#252526`, Panel: `#2d2d30`, Active: `#37373d`
+- Text: `#d4d4d4`, Muted: `#858585`, Border: `#3e3e42`, Selection: `#264f78`
+
+**Light Theme**
+- Primary blue: `#007acc` (consistent), Surface: `#ffffff`, Sidebar: `#f3f3f3`, Panel: `#ececec`, Active: `#e4e6f1`
+- Text: `#333333`, Muted: `#717171`, Border: `#e0e0e0`, Selection: `#add6ff`
+
+#### New Tokens Introduced
+- `--dm-color-surface-active` — for active/selected items
+- `--dm-color-selection` — for text selection backgrounds
+
+#### Theme Class Structure
+1. `:root` (tokens.css) — defaults to dark theme
+2. `.theme-dark` (themes/dark.css) — explicit dark override
+3. `.theme-light` (themes/light.css) — light override
+
+#### File Changes
+- Renamed `themes/default.css` → `themes/dark.css`
+- Class renamed `.theme-default` → `.theme-dark`
+- Updated `dm-framework.css` to import both themes
+- Updated `tokens.css` to use VS Code dark+ colors
+
+#### Rationale
+- Developer familiarity: VS Code users already know the palette
+- Proven accessibility: WCAG-compliant contrast ratios
+- Professional aesthetic: Clean, modern look
+- No breaking changes: Token names preserved
+
+#### Consequences
+- Dark theme works without any class applied (default)
+- Theme switcher applies `.theme-dark` or `.theme-light` to `<body>`
+- All components automatically respect active theme via CSS custom properties
+
+---
+
+### 2026-04-05: Campaign & Player Management Architecture (Specs #7–9 ADR)
+
+**Date:** 2026-04-05  
+**Author:** The Doctor  
+**Status:** Draft (pending spec approval)
+
+**Summary:** Architectural decisions for Discord-facing campaign management (#7), player enrollment (#8), and character sheet setup (#9).
+
+#### Key Decisions
+
+1. **Discord Modal Multi-Step Pattern**
+   - Character creation uses two-step modal flow (Step 1: identity fields, Step 2: ability scores)
+   - Discord platform limit: 5 fields per modal
+   - Multi-step is standard UX for Discord; alternatives (comma-separated input) rejected as error-prone
+
+2. **AbilityScores as EF Core Owned Entity**
+   - Implemented as immutable `record` (value object)
+   - Mapped to 6 columns with `AbilityScores_` prefix (no separate table)
+   - Modifier calculation: `(score - 10) / 2` (floor division)
+   - Domain logic stays in value object, not service layer
+
+3. **Campaign-Channel Binding as Mutable Field**
+   - `Campaign.DiscordChannelId` can be updated via management UI
+   - Not immutable or event-sourced (overkill at this stage)
+   - Rationale: Discord servers reorganize; forcing recreation is bad UX
+
+4. **Bot Command Authorization**
+   - Discord role check in Bot command handler BEFORE Core services
+   - Authorization is entry-point concern, not domain concern
+   - Core services are authorization-agnostic
+
+5. **One Active Campaign Per Channel**
+   - Enforced via Postgres unique partial index: `CREATE UNIQUE INDEX idx_campaigns_active_channel ON Campaigns (DiscordGuildId, DiscordChannelId) WHERE Status = 'Active';`
+   - Also domain-validated in `InitializeCampaignCommandHandler`
+   - Draft/Paused/Completed campaigns can coexist (no cross-channel conflict)
+
+#### Consequences
+- Bot stores intermediate modal state (5-minute expiration recommended)
+- Partial data discarded if user abandons step 1 (acceptable UX trade-off)
+- Campaign history does NOT track previous channel IDs
+- Unique constraint ensures only one active campaign per channel (even after moves)
+
+#### Watch Points
+- Step 1 → step 2 transition timeout reasonable (recommend 5 minutes)
+- EF Core owned entity configuration uses `OwnsOne` with column prefixes
+- Postgres unique partial index syntax validation
+- Ability score modifier edge cases (scores 1, 7, 10, 11, 20, 30)
+- Button interaction security (only invited user can accept their own invite)
+- "Dungeon Master" Discord role check is FIRST validation step
+
+---
+
 ## Governance
 
 - All meaningful changes require team consensus
