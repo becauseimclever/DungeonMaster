@@ -1,0 +1,15 @@
+/* Dark theme — VS Code dark+ inspired (default) */
+.theme-dark {
+    --dm-color-primary: #007acc;
+    --dm-color-primary-light: #1f8ad2;
+    --dm-color-primary-dark: #005a9e;
+    --dm-color-surface: #1e1e1e;
+    --dm-color-surface-raised: #252526;
+    --dm-color-surface-overlay: #2d2d30;
+    --dm-color-surface-active: #37373d;
+    --dm-color-on-surface: #d4d4d4;
+    --dm-color-on-surface-muted: #858585;
+    --dm-color-accent: #3794ff;
+    --dm-color-selection: #264f78;
+    --dm-border-color: #3e3e42;
+}

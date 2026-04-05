@@ -1,15 +1,18 @@
 /* DungeonMaster Design Tokens */
+/* Default: VS Code dark+ inspired theme */
 :root {
-    /* Colour palette — default theme */
-    --dm-color-primary: #6d4c9c;
-    --dm-color-primary-light: #9b72cc;
-    --dm-color-primary-dark: #4a2d6e;
-    --dm-color-surface: #1a1a2e;
-    --dm-color-surface-raised: #16213e;
-    --dm-color-surface-overlay: #0f3460;
-    --dm-color-on-surface: #e0d7f5;
-    --dm-color-on-surface-muted: #8a7fa8;
-    --dm-color-accent: #e94560;
+    /* Colour palette — VS Code dark+ */
+    --dm-color-primary: #007acc;
+    --dm-color-primary-light: #1f8ad2;
+    --dm-color-primary-dark: #005a9e;
+    --dm-color-surface: #1e1e1e;
+    --dm-color-surface-raised: #252526;
+    --dm-color-surface-overlay: #2d2d30;
+    --dm-color-surface-active: #37373d;
+    --dm-color-on-surface: #d4d4d4;
+    --dm-color-on-surface-muted: #858585;
+    --dm-color-accent: #3794ff;
+    --dm-color-selection: #264f78;
     --dm-color-success: #4caf50;
     --dm-color-warning: #ff9800;
     --dm-color-error: #f44336;
@@ -45,7 +48,7 @@
     --dm-border-radius-sm: 4px;
     --dm-border-radius-md: 8px;
     --dm-border-radius-lg: 16px;
-    --dm-border-color: rgba(255, 255, 255, 0.1);
+    --dm-border-color: #3e3e42;
 
     /* Shadows */
     --dm-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
