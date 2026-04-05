@@ -94,7 +94,30 @@
 
 **River (DevOps):** CI pipelines are live. Verify coverage enforcement works (80% line / 90% branch). Monitor PR builds for any infrastructure issues. Pi 5 deployment is downstream (Wave 3+). Current focus: watch for multi-arch Docker builds and chiseled image performance.
 
-### 2026-04-05 — Spec Review Pass: Wave 2 Specs Approved (6/7), Spec #9 Requires Revision
+### 2026-04-08 — Spec #19 Enemy System (WRITTEN, TDD PENDING)
+
+**Status:** ✅ Spec written, GitHub issue #19 created, ADR documented
+
+**What was done:**
+- Authored Spec #19: Enemy System with full ADR documentation
+- Defined CombatStats as owned value object (ability scores 1–20, inline)
+- Designed loot mechanics (one-to-one LootTable per Enemy, DropChance 0.0–1.0)
+- Documented SpawnEncounterAction fulfillment (creates Encounter + EncounterEnemies, posts to Discord)
+- Defined autopilot gating (enabled = auto-resolve; disabled = Human DM approval per action)
+- Specified DefeatEnemyAction + loot rolling
+- Designed API authorization split (reads = RequirePlayer; writes/loot = RequireDungeonMaster)
+
+**Cross-Spec Relationships:**
+- Links to Spec #8 (Character Sheet) for player stats
+- Links to Spec #12 (Combat System) for action resolution
+- Links to Spec #17 (Image Management) for enemy art/portraits
+- Human DM override fully integrated
+
+**Next Phase:**
+- Danny writes TDD test cases from spec scenarios
+- Implementation assignment pending TDD completion
+
+**Decision logged:** `.squad/decisions.md` — Spec #19 Enemy System ADR
 
 **Checkpoint:** Reviewed all 9 feature specs for architectural soundness, cross-spec consistency, and alignment with team decisions. 2 specs implemented (#1, #2), 6 specs approved for implementation (#3-#8), 1 spec requires revision (#9).
 

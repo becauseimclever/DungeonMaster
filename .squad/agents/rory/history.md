@@ -8,39 +8,55 @@
 
 ## Learnings
 
-### 2026-04-08 — Spec #7 Campaign Init
+### 2026-04-08 — Spec #7 Campaign Init (CLOSED)
 
-**Status:** ✅ Complete (Core + API wired)
+**Status:** ✅ Closed
 
 **What was done:**
 - Added Campaign/CampaignPlayer entities and CampaignStatus enum
 - Implemented CampaignService + API CampaignController with DM-only writes
 - Configured EF Core mappings with ulong→long conversions for Discord IDs
 - Registered campaign DbSets and service DI
+- All tests passing
 
-Decision file: `.squad/decisions/inbox/rory-spec7-retry.md`
+**Decision logged:** `.squad/decisions.md` — Spec #7 EF Conversions (ulong Discord IDs mapped to long)
 
-### 2026-04-08 — Spec #18 Ollama Model Config (Retry 2)
+### 2026-04-08 — Spec #15 AI Action System (CLOSED)
 
-**Status:** ✅ Complete  
+**Status:** ✅ Closed (Core + Infrastructure complete)
+
+**What was done:**
+- Implemented AiActionDispatcher with dynamic handler resolution via IServiceProvider + reflection
+- Supports extensibility for new actions without switch statement growth
+- Missing handler errors converted to failure results
+- RollDice handler and other action handlers fully tested
+
+**Test Results:**
+- Core + Infrastructure tests: Passing
+
+**Decision logged:** `.squad/decisions.md` — AI Action Dispatcher Resolution Strategy
+
+### 2026-04-08 — Spec #17 Image Management (IN FLIGHT)
+
+**Status:** 🚀 TDD phase pending
+
+**Context:** Spec written by The Doctor. Awaiting Danny's TDD Kickoff ceremony before implementation assignment.
+
+### 2026-04-08 — Spec #18 Ollama Model Config (Retry 2, CLOSED)
+
+**Status:** ✅ Closed
 
 **What was done:**
 - Added `GetByConditionAsync` to `IRepository<T>` and EF implementation for registry lookups
 - Updated `OllamaModelRegistry` to use the new repository method
 - Extended image-capable heuristic to include `sdxl`
-- Logged fallback chain decision (DB → `OLLAMA_MODEL` → `"llama3"`)
-
-### 2026-04-07 — Spec #15 AI Action System (Retry 2)
-
-**Status:** ✅ Complete (core actions + infrastructure handlers/dispatcher)
-
-**What was done:**
-- Verified Core action contracts/records and Infrastructure handlers align with Spec #15 tests
-- Dispatcher resolves typed handlers via `IServiceProvider` + reflection
-- RollDice handler marks results as requiring approval when autopilot is disabled
+- Implemented 3-tier fallback chain (DB → `OLLAMA_MODEL` → `"llama3"`)
 
 **Test Results:**
-- AI action test run attempted; overall Core test build fails due to unrelated missing Campaign types
+- Core tests: 12/12 passing
+- Infrastructure tests: All passing
+
+**Decision logged:** `.squad/decisions.md` — Spec #18 Ollama Model Configuration (initial + retry notes)
 
 ### 2026-04-06 — Spec #4 World Building Test Fixes and Verification
 

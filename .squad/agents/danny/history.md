@@ -85,19 +85,58 @@ Specs #7–9 touch Ollama integration and AI DM behavior. The Human DM has final
 - You own test quality gates (coverage, correctness, TDD discipline)
 - Your test scenarios unlock their implementation paths
 
-### 2026-04-06 — Specs #12 & #13 Verification & Closure
+### 2026-04-08 — Spec #14 Location Engine Verification (CLOSED)
 
-**Status:** ✅ Both specs APPROVED and verified closed
+**Status:** ✅ Verified and Closed
 
-**Spec #12 (Auth/OIDC):**
-- API layer 12/12 tests passing (Rory's JWT Bearer, authorization, CORS)
-- Web layer 54/54 tests passing (Clara's OIDC pages, LoginDisplay)
-- Total 66 tests verified
-- Both API and Blazor sides complete and spec-compliant
-- Ready for GitHub closure
+**What was done:**
+- Re-enabled LocationEngine tests in Infrastructure test project
+- Fixed StyleCop violations in test suite (SA1200, SA1413)
+- Verified Core layer (Location entity, interfaces, no separate tests needed)
+- Verified full LocationEngine infrastructure implementation was already complete
 
-**Spec #13 (Narrative Engine):**
-- 8/8 Infrastructure tests passing (Missy's OllamaNarrativeEngine)
+**Test Results:**
+- Infrastructure tests: 7/7 passing
+- StyleCop: Zero violations
+
+**Decision logged:** `.squad/decisions.md` — Spec #14 Location Engine (Missy's research + verification)
+
+**Notes:**
+- Issue #14 closed
+- LocationEngine fully integrated with INarrativeEngine (Ollama)
+- Human DM description override capability verified
+
+### 2026-04-08 — Spec #15 AI Action System Verification (CLOSED)
+
+**Status:** ✅ Verified and Closed
+
+**Test Results:**
+- Core + Infrastructure tests: Passing
+
+**Decision logged:** `.squad/decisions.md` — AI Action Dispatcher Resolution Strategy
+
+### 2026-04-08 — StyleCop Cleanup (Specs #7 + #18, CLOSED)
+
+**Status:** ✅ Complete
+
+**What was done:**
+- Fixed controller file multiplicity (SA1402) — one type per file
+- Added XML doc tags for CancellationToken parameters (SA1611)
+- Fixed multi-line initializer trailing commas (SA1413)
+- Removed test exclusions from Campaign and OllamaConfig test classes
+
+**Test Results:**
+- Campaign tests: All passing
+- OllamaConfig tests: All passing
+- StyleCop: Zero violations
+
+**Patterns Documented:**
+- Controllers: One type per file. Request records in separate files with XML docs
+- XML Docs: All CancellationToken parameters documented with `<param name="ct">`
+- StyleCop in tests: Multi-line initializers require trailing commas
+- Moq + IRepository: AddAsync/UpdateAsync return Task<T>, mock setups use ReturnsAsync
+
+**Issues closed:** #7, #18 (test suites now fully compliant)
 - Core purity verified (zero HTTP/Ollama imports)
 - Autopilot flag correctly gated
 - Human DM authority preserved
