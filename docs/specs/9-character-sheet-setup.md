@@ -4,7 +4,7 @@
 |---|---|
 | **Feature** | Character Sheet Setup |
 | **Issue** | [#9](https://github.com/becauseimclever/DungeonMaster/issues/9) |
-| **Status** | Draft |
+| **Status** | Needs Revision |
 | **Author** | Fortinbra |
 | **Date** | 2026-04-05 |
 
@@ -44,22 +44,36 @@ The AI Dungeon Master requires detailed character information to generate meanin
 
 ### Data flow
 
-**Discord character creation (multi-step modal):**
+**Discord character creation (constrained selection flow):**
 ```
 Player runs /character create
   → Bot validates: user is enrolled in an active campaign with Status=Accepted
-  → Bot sends step 1 modal: Name, Race, Class, Level, Backstory (5 text fields)
-  → Player submits step 1 → bot validates input
-  → Bot sends step 2 modal: STR, DEX, CON, INT, WIS, CHA (6 integer fields)
-  → Player submits step 2 → bot validates: all scores 1–30
-  → Bot calls Core CreateCharacterSheetCommandHandler
+  → Bot sends step 1 modal: Name (text), Background (text) — Discord modals support text inputs only
+  → Player submits step 1 → bot stores intermediate state (5-minute expiration)
+  → Bot sends step 2 message with SelectMenuComponents: Class select (from CharacterClass where IsAvailable=true), Race select (from CharacterRace where IsAvailable=true)
+  → Bot fetches available classes via GET /api/character-options/classes?available=true
+  → Bot fetches available races via GET /api/character-options/races?available=true
+  → Bot populates SelectMenuComponent options dynamically (max 25 options per Discord API limit)
+  → Player selects class and race → bot validates selections reference valid CharacterClassId and CharacterRaceId
+  → Bot sends step 3 modal: STR, DEX, CON, INT, WIS, CHA (6 integer fields)
+  → Player submits step 3 → bot validates: all scores 1–30
+  → Bot calls Core CreateCharacterSheetCommandHandler with CharacterClassId and CharacterRaceId (not free-text)
+  → Handler validates: class and race IDs exist and IsAvailable=true
   → Handler creates CharacterSheet entity with AbilityScores value object
-  → Handler links CharacterSheet.PlayerCharacterId to CampaignPlayer.PlayerCharacterId
-  → Handler sets default values: MaxHitPoints=10, CurrentHitPoints=10, ArmorClass=10, Speed=30
+  → Handler links CharacterSheet.PlayerCharacterId, CharacterClassId, CharacterRaceId
+  → Handler sets default values: MaxHitPoints=10, CurrentHitPoints=10, ArmorClass=10, Speed=30, Level=1, ExperiencePoints=0
   → Handler calls ICharacterSheetRepository.CreateAsync()
   → Infrastructure → EF Core (owned entity for AbilityScores) → Postgres
-  → Bot replies with embed showing character summary (name, race, class, level, ability modifiers)
+  → Bot replies with embed showing character summary (name, race name, class name, level, ability modifiers)
 ```
+
+**Discord API Constraint — Select Menus Outside Modals:**
+Discord modals only support text input fields (`TextInputComponent`). Select menus (`SelectMenuComponent`) cannot appear inside modals. The character creation flow is split:
+- Step 1 modal: Text inputs only (Name, Background)
+- Step 2 message: SelectMenuComponents for Class and Race (sent as message components after modal submission)
+- Step 3 modal: Ability scores (text inputs)
+
+This constraint is documented for future Discord interaction flows.
 
 **Player views character sheet in Discord:**
 ```
@@ -108,14 +122,138 @@ Future GET /api/campaigns/{id}/context will aggregate:
 
 ### Cross-spec dependencies
 - **Depends on Spec #4**: `PlayerCharacter` entity must exist for `PlayerCharacterId` FK
+- **Depends on Spec #6**: `CatalogItem` (Spell type) provides available spells for character spell selection
 - **Depends on Spec #8**: `CampaignPlayer` entity provides the enrollment relationship
 - **Consumed by Missy (future)**: Character sheet data fed to Ollama prompts
+
+### Character reference data entities (CharacterClass, CharacterRace)
+Character options (class, race) are stored as managed reference data in the Core domain. These entities use the `IsAvailable` flag pattern (from spec #6 Item Catalog) to allow the DM to control which options players can select during character creation. Reference data ships with placeholder seed data and will be populated with full D&D 5e SRD data later by the Human DM via the management UI.
+
+**CharacterClass** entity:
+- `Id` (Guid, PK)
+- `Name` (string, required) — e.g., "Fighter", "Wizard", "Rogue"
+- `Description` (string, nullable) — class flavor text
+- `HitDie` (int, required) — e.g., 8 for Fighter (d8 hit die)
+- `IsAvailable` (bool, required, default true) — gates player selection
+- `CreatedAt` (DateTimeOffset)
+- `UpdatedAt` (DateTimeOffset)
+
+**CharacterRace** entity:
+- `Id` (Guid, PK)
+- `Name` (string, required) — e.g., "Human", "Elf", "Dwarf"
+- `Description` (string, nullable) — race flavor text
+- `IsAvailable` (bool, required, default true) — gates player selection
+- `CreatedAt` (DateTimeOffset)
+- `UpdatedAt` (DateTimeOffset)
+
+**Seed Data** (applied in migration):
+- **Classes**: Fighter (d10), Wizard (d6), Rogue (d8), Cleric (d8), Ranger (d10) — all IsAvailable=true
+- **Races**: Human, Elf, Dwarf, Halfling, Half-Orc — all IsAvailable=true
+- Real D&D 5e SRD data (Barbarian, Bard, Druid, Monk, Paladin, Sorcerer, Warlock, Dragonborn, Gnome, Half-Elf, Tiefling, etc.) populated later by Human DM
+
+**Available Spells**: Character spells are selected from the Item Catalog (spec #6). A character's available spells are filtered from `CatalogItems` where `Discriminator='Spell'` AND `IsAvailable=true`. Players learn/prepare spells by selecting from this list (stored as FK references to Item catalog entries in a future inventory/spell management enhancement — this spec stores spell names as text array for now, migration to FKs in future spec).
 
 ---
 
 ## API Contract *(Rory)*
 
 ### Endpoints
+
+#### `GET /api/character-options/classes`
+- **Auth:** Bearer token
+- **Query params:** `?available=true` (optional, filters to IsAvailable=true only)
+- **Response body (200):**
+  ```json
+  {
+    "classes": [
+      {
+        "id": "guid",
+        "name": "string",
+        "description": "string",
+        "hitDie": "integer",
+        "isAvailable": "boolean"
+      }
+    ]
+  }
+  ```
+- **Error responses:** `401 Unauthorized`
+
+#### `GET /api/character-options/classes/{id}`
+- **Auth:** Bearer token
+- **Response body (200):** Single class object
+- **Error responses:** `401 Unauthorized`, `404 Not Found`
+
+#### `POST /api/character-options/classes`
+- **Auth:** Bearer token
+- **Request body:**
+  ```json
+  {
+    "name": "string",
+    "description": "string | null",
+    "hitDie": "integer",
+    "isAvailable": "boolean"
+  }
+  ```
+- **Response body (201):** Created class object
+- **Error responses:** `400 Bad Request`, `401 Unauthorized`, `409 Conflict` (duplicate name)
+
+#### `PUT /api/character-options/classes/{id}`
+- **Auth:** Bearer token
+- **Request body:** Same as POST
+- **Response body (200):** Updated class object
+- **Error responses:** `400 Bad Request`, `401 Unauthorized`, `404 Not Found`
+
+#### `DELETE /api/character-options/classes/{id}`
+- **Auth:** Bearer token
+- **Response body (204):** No content
+- **Error responses:** `401 Unauthorized`, `404 Not Found`, `409 Conflict` (referenced by character sheets)
+
+#### `GET /api/character-options/races`
+- **Auth:** Bearer token
+- **Query params:** `?available=true` (optional, filters to IsAvailable=true only)
+- **Response body (200):**
+  ```json
+  {
+    "races": [
+      {
+        "id": "guid",
+        "name": "string",
+        "description": "string",
+        "isAvailable": "boolean"
+      }
+    ]
+  }
+  ```
+- **Error responses:** `401 Unauthorized`
+
+#### `GET /api/character-options/races/{id}`
+- **Auth:** Bearer token
+- **Response body (200):** Single race object
+- **Error responses:** `401 Unauthorized`, `404 Not Found`
+
+#### `POST /api/character-options/races`
+- **Auth:** Bearer token
+- **Request body:**
+  ```json
+  {
+    "name": "string",
+    "description": "string | null",
+    "isAvailable": "boolean"
+  }
+  ```
+- **Response body (201):** Created race object
+- **Error responses:** `400 Bad Request`, `401 Unauthorized`, `409 Conflict` (duplicate name)
+
+#### `PUT /api/character-options/races/{id}`
+- **Auth:** Bearer token
+- **Request body:** Same as POST
+- **Response body (200):** Updated race object
+- **Error responses:** `400 Bad Request`, `401 Unauthorized`, `404 Not Found`
+
+#### `DELETE /api/character-options/races/{id}`
+- **Auth:** Bearer token
+- **Response body (204):** No content
+- **Error responses:** `401 Unauthorized`, `404 Not Found`, `409 Conflict` (referenced by character sheets)
 
 #### `GET /api/characters/{playerCharacterId}/sheet`
 - **Auth:** Bearer token (or Discord user ID validation — future)
@@ -124,8 +262,10 @@ Future GET /api/campaigns/{id}/context will aggregate:
   {
     "id": "guid",
     "playerCharacterId": "guid",
-    "race": "string — e.g., Elf, Dwarf, Human",
-    "class": "string — e.g., Wizard, Fighter, Rogue",
+    "characterRaceId": "guid",
+    "characterClassId": "guid",
+    "raceName": "string — e.g., Elf (resolved from FK)",
+    "className": "string — e.g., Wizard (resolved from FK)",
     "subclass": "string | null",
     "level": "integer (1–20)",
     "experiencePoints": "integer",
@@ -161,8 +301,8 @@ Future GET /api/campaigns/{id}/context will aggregate:
 - **Request body:**
   ```json
   {
-    "race": "string",
-    "class": "string",
+    "characterRaceId": "guid",
+    "characterClassId": "guid",
     "subclass": "string | null",
     "level": "integer (1–20)",
     "experiencePoints": "integer",
@@ -191,7 +331,10 @@ Future GET /api/campaigns/{id}/context will aggregate:
   }
   ```
 - **Response body (201):** Created character sheet object
-- **Error responses:** `400 Bad Request` (validation: level out of range, ability score out of range, duplicate sheet), `401 Unauthorized`, `409 Conflict` (character sheet already exists for this PlayerCharacter)
+- **Error responses:** 
+  - `400 Bad Request` (validation: level out of range, ability score out of range, duplicate sheet, invalid CharacterClassId or CharacterRaceId, or referenced class/race has IsAvailable=false)
+  - `401 Unauthorized`
+  - `409 Conflict` (character sheet already exists for this PlayerCharacter)
 
 #### `PUT /api/characters/{playerCharacterId}/sheet`
 - **Auth:** Bearer token
@@ -228,8 +371,8 @@ Future GET /api/campaigns/{id}/context will aggregate:
 |---|---|---|---|---|
 | `CharacterSheets` | `Id` | `uuid` | N | PK |
 | `CharacterSheets` | `PlayerCharacterId` | `uuid` | N | FK to `PlayerCharacters.Id`, unique (one-to-one) |
-| `CharacterSheets` | `Race` | `varchar(100)` | N | |
-| `CharacterSheets` | `Class` | `varchar(100)` | N | |
+| `CharacterSheets` | `CharacterRaceId` | `uuid` | N | FK to `CharacterRaces.Id` |
+| `CharacterSheets` | `CharacterClassId` | `uuid` | N | FK to `CharacterClasses.Id` |
 | `CharacterSheets` | `Subclass` | `varchar(100)` | Y | |
 | `CharacterSheets` | `Level` | `integer` | N | 1–20 |
 | `CharacterSheets` | `ExperiencePoints` | `integer` | N | Default 0 |
@@ -257,7 +400,28 @@ Future GET /api/campaigns/{id}/context will aggregate:
 
 **Unique constraint:** `PlayerCharacterId` (one character sheet per PlayerCharacter).
 
-**Migration name:** `AddCharacterSheetsTable`
+**New tables for character reference data:**
+
+| Table | Column | Type | Nullable | Notes |
+|---|---|---|---|---|
+| `CharacterClasses` | `Id` | `uuid` | N | PK |
+| `CharacterClasses` | `Name` | `varchar(100)` | N | Unique |
+| `CharacterClasses` | `Description` | `text` | Y | |
+| `CharacterClasses` | `HitDie` | `integer` | N | e.g., 8 for d8 hit die |
+| `CharacterClasses` | `IsAvailable` | `boolean` | N | Default true |
+| `CharacterClasses` | `CreatedAt` | `timestamptz` | N | |
+| `CharacterClasses` | `UpdatedAt` | `timestamptz` | N | |
+
+| Table | Column | Type | Nullable | Notes |
+|---|---|---|---|---|
+| `CharacterRaces` | `Id` | `uuid` | N | PK |
+| `CharacterRaces` | `Name` | `varchar(100)` | N | Unique |
+| `CharacterRaces` | `Description` | `text` | Y | |
+| `CharacterRaces` | `IsAvailable` | `boolean` | N | Default true |
+| `CharacterRaces` | `CreatedAt` | `timestamptz` | N | |
+| `CharacterRaces` | `UpdatedAt` | `timestamptz` | N | |
+
+**Migration names:** `AddCharacterClassesTable`, `AddCharacterRacesTable`, `AddCharacterSheetsTable` (in that order — classes and races must exist before character sheets)
 
 ### Service interface signatures
 ```csharp
@@ -268,6 +432,27 @@ public interface ICharacterSheetRepository
     Task<CharacterSheet?> GetByIdAsync(Guid id, CancellationToken ct = default);
     Task<CharacterSheet> CreateAsync(CharacterSheet sheet, CancellationToken ct = default);
     Task<CharacterSheet> UpdateAsync(CharacterSheet sheet, CancellationToken ct = default);
+    Task DeleteAsync(Guid id, CancellationToken ct = default);
+}
+
+// Character reference data repositories
+public interface ICharacterClassRepository
+{
+    Task<IReadOnlyList<CharacterClass>> GetAllAsync(CancellationToken ct = default);
+    Task<IReadOnlyList<CharacterClass>> GetAvailableAsync(CancellationToken ct = default); // IsAvailable=true only
+    Task<CharacterClass?> GetByIdAsync(Guid id, CancellationToken ct = default);
+    Task<CharacterClass> CreateAsync(CharacterClass characterClass, CancellationToken ct = default);
+    Task<CharacterClass> UpdateAsync(CharacterClass characterClass, CancellationToken ct = default);
+    Task DeleteAsync(Guid id, CancellationToken ct = default);
+}
+
+public interface ICharacterRaceRepository
+{
+    Task<IReadOnlyList<CharacterRace>> GetAllAsync(CancellationToken ct = default);
+    Task<IReadOnlyList<CharacterRace>> GetAvailableAsync(CancellationToken ct = default); // IsAvailable=true only
+    Task<CharacterRace?> GetByIdAsync(Guid id, CancellationToken ct = default);
+    Task<CharacterRace> CreateAsync(CharacterRace characterRace, CancellationToken ct = default);
+    Task<CharacterRace> UpdateAsync(CharacterRace characterRace, CancellationToken ct = default);
     Task DeleteAsync(Guid id, CancellationToken ct = default);
 }
 
@@ -299,6 +484,10 @@ public record AbilityScores
 ### Page / component breakdown
 - **CampaignDetail page → Players tab**: Click player row → right panel slides in with character sheet summary
 - **CharacterSheetEditor modal**: Full-screen modal with tabbed sections for editing all character sheet fields
+- **CharacterClassList page** (`/character-options/classes`): List of all character classes with IsAvailable toggle, search/filter
+- **CharacterClassDetail page** (`/character-options/classes/{id}`): CRUD form for character class (Name, Description, HitDie, IsAvailable)
+- **CharacterRaceList page** (`/character-options/races`): List of all character races with IsAvailable toggle, search/filter
+- **CharacterRaceDetail page** (`/character-options/races/{id}`): CRUD form for character race (Name, Description, IsAvailable)
 
 ### Blazor component list
 | Component | File | Purpose |
@@ -307,6 +496,10 @@ public record AbilityScores
 | `CharacterSheetEditor` | `Components/Characters/CharacterSheetEditor.razor` / `.razor.cs` | Full-screen modal with tabbed sections: Identity, Ability Scores, Combat Stats, Proficiencies, Equipment, Spells, Roleplay |
 | `AbilityScoresGrid` | `Components/Characters/AbilityScoresGrid.razor` / `.razor.cs` | 2-column grid of ability score inputs with computed modifier display |
 | `HpTracker` | `Components/Characters/HpTracker.razor` / `.razor.cs` | HP display with +/- buttons for real-time HP adjustment (calls PATCH /hp endpoint) |
+| `CharacterClassList` | `Pages/CharacterOptions/CharacterClassList.razor` / `.razor.cs` | List page for character classes with search, IsAvailable toggle |
+| `CharacterClassDetail` | `Pages/CharacterOptions/CharacterClassDetail.razor` / `.razor.cs` | Detail/edit page for character class |
+| `CharacterRaceList` | `Pages/CharacterOptions/CharacterRaceList.razor` / `.razor.cs` | List page for character races with search, IsAvailable toggle |
+| `CharacterRaceDetail` | `Pages/CharacterOptions/CharacterRaceDetail.razor` / `.razor.cs` | Detail/edit page for character race |
 
 ### Theme / styling requirements
 - Use `var(--color-success)` for HP bar fill (green when > 50%, yellow when 25–50%, red when < 25%)
@@ -316,24 +509,38 @@ public record AbilityScores
 - Use `var(--border-radius)` for all card containers
 
 ### User interaction flow
-1. **Player creates character sheet (Discord primary path — Web UI is read-only for players):**
+1. **DM manages character classes and races (Management UI):**
+   - DM navigates to Character Options → Classes
+   - DM clicks "Create Class" → navigates to `/character-options/classes/new`
+   - DM fills: Name, Description, HitDie, IsAvailable toggle → clicks Save
+   - POST /api/character-options/classes → success → navigates back to list
+   - DM can toggle IsAvailable on existing classes to gate player selection
+   - Same flow for races (simpler — no HitDie field)
+
+2. **Player creates character sheet (Discord primary path — constrained selections):**
    - Player accepts campaign invite in Discord
-   - Player runs `/character create` → Step 1 modal appears
-   - Player fills: Name, Race, Class, Level, Backstory → submits
-   - Step 2 modal appears
-   - Player fills: STR, DEX, CON, INT, WIS, CHA → submits
-   - Bot creates character sheet and replies with summary embed
+   - Player runs `/character create` → Step 1 modal appears (Name, Background text inputs)
+   - Player fills Name and Background → submits
+   - Bot sends Step 2 message with SelectMenuComponents (Class dropdown, Race dropdown)
+   - Bot fetches available classes/races from API and populates dropdowns (IsAvailable=true only)
+   - Player selects class and race from dropdowns → submits
+   - Bot sends Step 3 modal (STR, DEX, CON, INT, WIS, CHA integer inputs)
+   - Player fills ability scores → submits
+   - Bot validates: all scores 1–30, class/race IDs valid and available
+   - Bot creates character sheet via POST /api/characters/{id}/sheet with CharacterClassId and CharacterRaceId
+   - Bot replies with summary embed showing resolved class name and race name
    - Player can view in Web UI but only DM can edit via Web UI
 
-2. **DM views/edits character sheet in Web UI:**
+3. **DM views/edits character sheet in Web UI:**
    - DM opens CampaignDetail → Players tab → clicks player row
    - CharacterSheetSummary panel slides in from right (overlay)
    - DM clicks "Edit Full Sheet" → CharacterSheetEditor modal opens (full-screen)
-   - DM navigates tabs: Identity, Ability Scores, Combat Stats, Proficiencies, Equipment, Spells, Roleplay
-   - DM edits fields → clicks Save → PUT /api/characters/{id}/sheet
+   - DM navigates tabs: Identity (Class dropdown, Race dropdown — populated from API), Ability Scores, Combat Stats, Proficiencies, Equipment, Spells, Roleplay
+   - DM can change class/race via dropdowns (all classes/races shown to DM, not just IsAvailable=true)
+   - DM edits fields → clicks Save → PUT /api/characters/{id}/sheet with CharacterClassId and CharacterRaceId
    - Modal closes, summary panel refreshes
 
-3. **DM adjusts HP during live session:**
+4. **DM adjusts HP during live session:**
    - DM opens CharacterSheetSummary panel
    - DM clicks "+5" button on HpTracker → HP increases by 5 (capped at MaxHitPoints)
    - DM clicks "-10" button → HP decreases by 10 (capped at 0)
@@ -391,25 +598,37 @@ The AI will:
 
 ### Happy path
 
-1. **Given** a player has accepted enrollment in a campaign and has no character sheet  
-   **When** the player runs `/character create` and completes both modal steps (Name="Lyra", Race="Elf", Class="Wizard", Level=5, Backstory="...", STR=8, DEX=16, CON=12, INT=18, WIS=14, CHA=10)  
-   **Then** a CharacterSheet entity is created with AbilityScores value object, default HP=10/10, AC=10, Speed=30, and the bot replies with an embed showing character summary with ability modifiers
+1. **Given** a player has accepted enrollment in a campaign and has no character sheet, and "Elf" race and "Wizard" class both exist with IsAvailable=true  
+   **When** the player runs `/character create` and completes the 3-step flow (Step 1: Name="Lyra", Background="...", Step 2: selects Elf race and Wizard class from dropdowns, Step 3: STR=8, DEX=16, CON=12, INT=18, WIS=14, CHA=10)  
+   **Then** a CharacterSheet entity is created with CharacterRaceId (Elf FK), CharacterClassId (Wizard FK), AbilityScores value object, default HP=10/10, AC=10, Speed=30, Level=1, ExperiencePoints=0, and the bot replies with an embed showing character summary with resolved race name "Elf", class name "Wizard", and ability modifiers
 
-2. **Given** a character sheet exists for PlayerCharacter ID xyz  
+2. **Given** a character sheet exists for PlayerCharacter ID xyz with CharacterRaceId (Elf) and CharacterClassId (Wizard)  
    **When** GET /api/characters/xyz/sheet is called  
-   **Then** the API returns 200 OK with full character sheet including ability scores, proficiencies, equipment, and backstory
+   **Then** the API returns 200 OK with full character sheet including characterRaceId, characterClassId, resolved raceName "Elf", className "Wizard", ability scores, proficiencies, equipment, and backstory
 
-3. **Given** a character sheet exists with CurrentHitPoints=28, MaxHitPoints=28  
+3. **Given** the DM creates a new character class via POST /api/character-options/classes with Name="Paladin", HitDie=10, IsAvailable=true  
+   **When** the API processes the request  
+   **Then** the API returns 201 Created with the new class object, and subsequent GET /api/character-options/classes?available=true includes "Paladin"
+
+4. **Given** a character class "Bard" exists with IsAvailable=true  
+   **When** the DM calls PUT /api/character-options/classes/{bardId} with IsAvailable=false  
+   **Then** the class updates, and subsequent Discord `/character create` flows do NOT show "Bard" in the class dropdown (IsAvailable=false gates player selection)
+
+5. **Given** "Dragonborn" race exists with IsAvailable=true, and a player selects it during character creation  
+   **When** POST /api/characters/{id}/sheet is called with valid CharacterRaceId (Dragonborn)  
+   **Then** the character sheet is created successfully with CharacterRaceId FK, and GET returns raceName "Dragonborn"
+
+6. **Given** a character sheet exists with CurrentHitPoints=28, MaxHitPoints=28  
    **When** the DM calls PATCH /api/characters/{id}/sheet/hp with currentHitPoints=18 (took 10 damage)  
    **Then** the character sheet updates to CurrentHitPoints=18, LastUpdated timestamp updates, and the API returns 200 OK
 
-4. **Given** a character sheet exists with Level=4, ExperiencePoints=2700  
+7. **Given** a character sheet exists with Level=4, ExperiencePoints=2700  
    **When** the DM calls PATCH /api/characters/{id}/sheet/level with newLevel=5, newExperiencePoints=6500  
    **Then** the character sheet updates to Level=5, ExperiencePoints=6500, and the API returns 200 OK
 
-5. **Given** a player has a character sheet in campaign X  
+8. **Given** a player has a character sheet in campaign X with CharacterRaceId (Dwarf) and CharacterClassId (Cleric)  
    **When** the player runs `/character sheet` in Discord  
-   **Then** the bot displays an embed with character name, level, race, class, HP, AC, ability scores with modifiers, and equipment list
+   **Then** the bot displays an embed with character name, level, resolved race name "Dwarf", class name "Cleric", HP, AC, ability scores with modifiers, and equipment list
 
 ### Edge cases
 
@@ -451,19 +670,43 @@ The AI will:
    **When** the bot validates the command  
    **Then** the bot replies with an ephemeral error "You can only update your own character sheet."
 
+6. **Given** a player selects a class during character creation that has IsAvailable=false  
+   **When** POST /api/characters/{id}/sheet is called with a CharacterClassId where IsAvailable=false  
+   **Then** the API returns 400 Bad Request with message "Selected class is not available for player selection."
+
+7. **Given** a player submits a CharacterRaceId that does not exist in the CharacterRaces table  
+   **When** POST /api/characters/{id}/sheet is called  
+   **Then** the API returns 400 Bad Request with message "Invalid CharacterRaceId."
+
+8. **Given** the DM tries to create a character class with a duplicate name  
+   **When** POST /api/character-options/classes is called with Name="Fighter" (already exists)  
+   **Then** the API returns 409 Conflict with message "A class with this name already exists."
+
+9. **Given** a character class "Rogue" is referenced by 3 existing character sheets  
+   **When** the DM tries to DELETE /api/character-options/classes/{rogueId}  
+   **Then** the API returns 409 Conflict with message "Cannot delete class: referenced by existing character sheets."
+
+10. **Given** the Discord API populates the class select menu with 30 available classes (exceeds Discord 25-option limit)  
+    **When** the bot fetches available classes  
+    **Then** the bot truncates the list to the first 25 classes alphabetically and logs a warning "Class list exceeds Discord SelectMenu limit — showing first 25."
+
 ---
 
 ## Acceptance Criteria
 
 ### Functional
-- [ ] Discord slash command `/character create` triggers multi-step modal flow (2 modals: step 1 with 5 fields, step 2 with 6 ability scores)
-- [ ] Character sheet creation validates: ability scores 1–30, level 1–20, all required fields present
-- [ ] `/character sheet` displays character summary as Discord embed with ability modifiers calculated
+- [ ] Discord slash command `/character create` triggers 3-step flow: Step 1 modal (Name, Background text), Step 2 message (Class and Race SelectMenuComponents), Step 3 modal (ability scores)
+- [ ] Character sheet creation validates: ability scores 1–30, level 1–20, CharacterClassId and CharacterRaceId exist and IsAvailable=true
+- [ ] Discord class and race select menus are populated dynamically from GET /api/character-options/classes?available=true and GET /api/character-options/races?available=true
+- [ ] `/character sheet` displays character summary as Discord embed with resolved race name, class name, and ability modifiers calculated
 - [ ] `/character update` allows player to update specific fields (DM can update any player's sheet)
-- [ ] Management UI CharacterSheetEditor modal has tabbed sections for all character sheet fields
+- [ ] Management UI has CharacterClassList and CharacterRaceList pages with CRUD operations
+- [ ] DM can toggle IsAvailable on character classes and races, gating player selection during character creation
+- [ ] Management UI CharacterSheetEditor modal has tabbed sections with Class and Race dropdowns (not free-text)
 - [ ] HpTracker component allows real-time HP adjustment with +/- buttons, calls PATCH /hp immediately
 - [ ] AbilityScores value object stored as owned entity in EF Core (6 separate columns with `AbilityScores_` prefix)
 - [ ] DM can view all player character sheets in read-only mode in campaign Players tab
+- [ ] Seed data includes 5 placeholder classes (Fighter, Wizard, Rogue, Cleric, Ranger) and 5 placeholder races (Human, Elf, Dwarf, Halfling, Half-Orc), all IsAvailable=true
 
 ### Non-functional
 - [ ] API endpoints respond within 200 ms under normal load
@@ -480,12 +723,14 @@ The AI will:
 | Agent | Task | Depends On |
 |---|---|---|
 | The Doctor | Approve spec | — |
-| Danny | Write failing tests from Test Scenarios (unit tests for AbilityScores modifier calculation, integration tests for API, bot interaction tests for multi-step modal) | Spec approved |
-| Rory | Implement `CharacterSheet` entity, `AbilityScores` value object, `ICharacterSheetRepository` interface, command handlers in Core | Danny's tests |
-| Rory | Implement EF Core repository with owned entity configuration for `AbilityScores`, migration `AddCharacterSheetsTable`, API endpoints | Core entities |
-| Rory | Implement Discord.Net multi-step modal flow for `/character create`, `/character sheet` embed display, `/character update` | API + Bot host |
-| Clara | Implement Blazor components: `CharacterSheetSummary`, `CharacterSheetEditor`, `AbilityScoresGrid`, `HpTracker` | Rory's API |
-| Danny | Confirm all tests pass (unit tests for value object, integration tests for API CRUD, bot modal interaction tests, bUnit UI tests for HpTracker) | All implementation |
+| Danny | Write failing tests from Test Scenarios (unit tests for AbilityScores modifier calculation, integration tests for API including character options CRUD, bot interaction tests for 3-step flow with SelectMenuComponent, IsAvailable gating) | Spec approved |
+| Rory | Implement `CharacterClass` entity, `CharacterRace` entity, `CharacterSheet` entity, `AbilityScores` value object, repository interfaces in Core | Danny's tests |
+| Rory | Implement EF Core repositories, migrations `AddCharacterClassesTable`, `AddCharacterRacesTable`, `AddCharacterSheetsTable` with seed data, owned entity configuration for `AbilityScores` | Core entities |
+| Rory | Implement API endpoints: `/api/character-options/classes`, `/api/character-options/races`, `/api/characters/{id}/sheet` | Repositories |
+| Rory | Implement Discord.Net 3-step flow for `/character create` (modal → SelectMenuComponent message → modal), `/character sheet` embed display, `/character update` | API + Bot host |
+| Clara | Implement Blazor pages: `CharacterClassList`, `CharacterClassDetail`, `CharacterRaceList`, `CharacterRaceDetail` | Rory's API |
+| Clara | Implement Blazor components: `CharacterSheetSummary`, `CharacterSheetEditor` (with Class/Race dropdowns), `AbilityScoresGrid`, `HpTracker` | Rory's API |
+| Danny | Confirm all tests pass (unit tests for value object, integration tests for API CRUD including character options, bot SelectMenuComponent interaction tests, bUnit UI tests for HpTracker and CharacterClassList, IsAvailable gating tests) | All implementation |
 
 ---
 
@@ -495,12 +740,18 @@ The AI will:
 - [ ] All failing tests written by Danny before implementation (TDD)
 - [ ] All tests written and passing (xUnit + bUnit where applicable)
 - [ ] Code reviewed and approved by The Doctor
-- [ ] `CharacterSheet` entity defined in `DungeonMaster.Core` with no external dependencies
+- [ ] `CharacterClass` entity defined in `DungeonMaster.Core` with IsAvailable flag
+- [ ] `CharacterRace` entity defined in `DungeonMaster.Core` with IsAvailable flag
+- [ ] `CharacterSheet` entity defined in `DungeonMaster.Core` with CharacterClassId and CharacterRaceId FK fields (not free-text)
 - [ ] `AbilityScores` value object defined as immutable record with computed modifier properties
-- [ ] `ICharacterSheetRepository` interface defined in `DungeonMaster.Core`
-- [ ] EF Core migration `AddCharacterSheetsTable` created with owned entity configuration for `AbilityScores`
+- [ ] `ICharacterClassRepository`, `ICharacterRaceRepository`, `ICharacterSheetRepository` interfaces defined in `DungeonMaster.Core`
+- [ ] EF Core migrations `AddCharacterClassesTable`, `AddCharacterRacesTable`, `AddCharacterSheetsTable` created with seed data (5 classes, 5 races, all IsAvailable=true)
+- [ ] Owned entity configuration for `AbilityScores` maps to 6 columns with `AbilityScores_` prefix
 - [ ] Unique constraint enforces one character sheet per PlayerCharacter
-- [ ] Discord multi-step modal flow (2 modals) implemented with field validation
+- [ ] Discord 3-step flow implemented: modal (Name/Background) → SelectMenuComponent message (Class/Race) → modal (ability scores)
+- [ ] Bot fetches available classes/races from API and populates SelectMenuComponents dynamically (IsAvailable=true only)
+- [ ] API validates CharacterClassId and CharacterRaceId exist and IsAvailable=true during character sheet creation
+- [ ] Management UI includes CRUD pages for CharacterClass and CharacterRace with IsAvailable toggle
 - [ ] Ability score modifiers calculated correctly in both API and Discord embed display
 - [ ] Blazor components use code-behind pattern (`.razor` + `.razor.cs`) — no C# in `.razor` files
 - [ ] CSS uses custom properties only (`var(--...)`) — no inline styles
@@ -517,6 +768,7 @@ N/A — no new environment variables for this spec.
 N/A — no Docker changes for this spec.
 
 ### Migration strategy
-- Migration `AddCharacterSheetsTable` will be applied automatically on container startup via EF Core migration runner.
-- No data backfill required (new table).
-- Rollback: Drop `CharacterSheets` table if migration needs to be reverted (no dependent tables).
+- Migrations `AddCharacterClassesTable`, `AddCharacterRacesTable`, `AddCharacterSheetsTable` will be applied automatically on container startup via EF Core migration runner (in that order — CharacterSheets depends on CharacterClasses and CharacterRaces).
+- Seed data for CharacterClasses and CharacterRaces is applied in their respective migrations (5 classes, 5 races, all IsAvailable=true).
+- No data backfill required (new tables).
+- Rollback: Drop `CharacterSheets` table first, then `CharacterRaces`, then `CharacterClasses` if migrations need to be reverted (FK dependency order).
