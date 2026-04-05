@@ -1,0 +1,7 @@
+/* Default DungeonMaster theme — dark arcane */
+/* Token values are already the default theme; this file documents them explicitly */
+.theme-default {
+    --dm-color-primary: #6d4c9c;
+    --dm-color-surface: #1a1a2e;
+    --dm-color-surface-raised: #16213e;
+}

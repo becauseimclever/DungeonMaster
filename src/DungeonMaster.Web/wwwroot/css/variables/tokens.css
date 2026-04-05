@@ -1,0 +1,66 @@
+/* DungeonMaster Design Tokens */
+:root {
+    /* Colour palette — default theme */
+    --dm-color-primary: #6d4c9c;
+    --dm-color-primary-light: #9b72cc;
+    --dm-color-primary-dark: #4a2d6e;
+    --dm-color-surface: #1a1a2e;
+    --dm-color-surface-raised: #16213e;
+    --dm-color-surface-overlay: #0f3460;
+    --dm-color-on-surface: #e0d7f5;
+    --dm-color-on-surface-muted: #8a7fa8;
+    --dm-color-accent: #e94560;
+    --dm-color-success: #4caf50;
+    --dm-color-warning: #ff9800;
+    --dm-color-error: #f44336;
+
+    /* Typography */
+    --dm-font-family-base: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --dm-font-family-display: Georgia, 'Times New Roman', serif;
+    --dm-font-size-xs: 0.75rem;
+    --dm-font-size-sm: 0.875rem;
+    --dm-font-size-base: 1rem;
+    --dm-font-size-lg: 1.125rem;
+    --dm-font-size-xl: 1.25rem;
+    --dm-font-size-2xl: 1.5rem;
+    --dm-font-size-3xl: 1.875rem;
+
+    /* Spacing */
+    --dm-space-1: 0.25rem;
+    --dm-space-2: 0.5rem;
+    --dm-space-3: 0.75rem;
+    --dm-space-4: 1rem;
+    --dm-space-6: 1.5rem;
+    --dm-space-8: 2rem;
+    --dm-space-12: 3rem;
+    --dm-space-16: 4rem;
+
+    /* Layout */
+    --dm-nav-width: 260px;
+    --dm-nav-collapsed-width: 64px;
+    --dm-titlebar-height: 56px;
+    --dm-right-panel-width: 360px;
+
+    /* Borders & Radius */
+    --dm-border-radius-sm: 4px;
+    --dm-border-radius-md: 8px;
+    --dm-border-radius-lg: 16px;
+    --dm-border-color: rgba(255, 255, 255, 0.1);
+
+    /* Shadows */
+    --dm-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+    --dm-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+    --dm-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5);
+
+    /* Transitions */
+    --dm-transition-fast: 150ms ease;
+    --dm-transition-base: 250ms ease;
+    --dm-transition-slow: 400ms ease;
+
+    /* Z-index scale */
+    --dm-z-nav: 100;
+    --dm-z-titlebar: 200;
+    --dm-z-right-panel: 300;
+    --dm-z-overlay: 400;
+    --dm-z-modal: 500;
+}

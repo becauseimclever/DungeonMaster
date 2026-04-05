@@ -1,0 +1,22 @@
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    height: 100%;
+    font-family: var(--dm-font-family-base);
+    font-size: var(--dm-font-size-base);
+    color: var(--dm-color-on-surface);
+    background-color: var(--dm-color-surface);
+}
+
+a {
+    color: var(--dm-color-primary-light);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}

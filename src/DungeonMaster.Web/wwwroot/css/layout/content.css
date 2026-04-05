@@ -1,0 +1,6 @@
+.dm-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: var(--dm-space-6);
+    background-color: var(--dm-color-surface);
+}

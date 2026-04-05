@@ -1,16 +1,15 @@
 ﻿@inherits LayoutComponentBase
-<div class="page">
-    <div class="sidebar">
-        <NavMenu />
-    </div>
 
-    <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
-        </div>
-
-        <article class="content px-4">
+<div class="dm-shell">
+    <header class="dm-titlebar">
+        <span class="dm-titlebar__brand">DungeonMaster</span>
+    </header>
+    <div class="dm-body">
+        <nav class="dm-nav">
+            <NavMenu />
+        </nav>
+        <main class="dm-content">
             @Body
-        </article>
-    </main>
+        </main>
+    </div>
 </div>

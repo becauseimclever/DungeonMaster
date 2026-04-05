@@ -1,0 +1,29 @@
+.dm-titlebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--dm-titlebar-height);
+    background-color: var(--dm-color-surface-raised);
+    border-bottom: 1px solid var(--dm-border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 var(--dm-space-4);
+    z-index: var(--dm-z-titlebar);
+    box-shadow: var(--dm-shadow-sm);
+}
+
+.dm-titlebar__brand {
+    font-family: var(--dm-font-family-display);
+    font-size: var(--dm-font-size-xl);
+    color: var(--dm-color-primary-light);
+    font-weight: bold;
+    letter-spacing: 0.05em;
+}
+
+.dm-titlebar__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--dm-space-3);
+}

@@ -1,0 +1,12 @@
+/* DungeonMaster light theme */
+.theme-light {
+    --dm-color-primary: #5a3a8a;
+    --dm-color-primary-light: #7b5bb0;
+    --dm-color-primary-dark: #3d2460;
+    --dm-color-surface: #f5f5f0;
+    --dm-color-surface-raised: #ffffff;
+    --dm-color-surface-overlay: #e8e4f0;
+    --dm-color-on-surface: #1a1a2e;
+    --dm-color-on-surface-muted: #6b6b80;
+    --dm-border-color: rgba(0, 0, 0, 0.12);
+}
