@@ -550,3 +550,235 @@ All passed architectural review with no blocking issues.
 **Rationale:** Auto-migration in dev eliminates friction. Auto-migration in production risks table locks, partial failure with no rollback, and unannounced downtime. Production deploys are low-frequency; manual control is safe and appropriate. CI should output pending migration list to PR description.
 
 **Consequences:** `Program.cs` gates `MigrateAsync()` with `if (app.Environment.IsDevelopment())`. Comment block documents production strategy. River documents `dotnet ef database update` in the Pi 5 deployment runbook.
+
+---
+
+## Wave 3 Decisions
+
+### Danny TDD Kickoff — Spec #11 EF Core Infrastructure
+
+Tests written and failing (compile errors — types don't exist).
+Rory is clear to implement spec #11.
+
+Key types needed:
+- `DungeonMaster.Core.Repositories.IRepository<T>`
+- `DungeonMaster.Core.Entities.CharacterClass`, `CharacterRace` (plus other entities from spec)
+- `DungeonMaster.Infrastructure.Data.DungeonMasterDbContext`
+- `DungeonMaster.Infrastructure.Repositories.EfRepository<T>`
+- `DungeonMaster.Infrastructure.Extensions.ServiceCollectionExtensions` (`AddInfrastructure`)
+
+Test files: `tests/DungeonMaster.Infrastructure.Tests/Repositories/`
+
+Test count: **15 test cases** across 3 files
+- `EfRepositoryTests.cs` — 6 tests (CRUD + GetAll)
+- `DbContextTests.cs` — 6 tests (timestamps, GuidId, seed data)
+- `InfrastructureRegistrationTests.cs` — 3 tests (DI registration + missing DATABASE_URL)
+
+Packages added to test project:
+- `Microsoft.EntityFrameworkCore.Sqlite` 10.0.5
+- `Microsoft.Extensions.Configuration` 10.0.5
+- `Microsoft.Extensions.DependencyInjection` 10.0.5
+
+Build status: **10 compile errors** (all expected — types do not exist yet).
+
+
+# Rory Spec #12 Implementation Decisions
+
+- `AUTHENTIK_AUTHORITY` and `AUTHENTIK_AUDIENCE` are read from configuration/environment and fail fast if missing.
+- JWT Bearer uses the `roles` claim as the role source (inbound mapping disabled) and mirrors it into `ClaimTypes.Role`.
+- `RequirePlayer` policy accepts both `player` and `dungeon-master` roles (Dungeon Master inherits player permissions).
+
+
+# ADR: AI Action System — Spec #15
+
+**Date:** 2026-04-05  
+**Author:** The Doctor  
+**Status:** Accepted  
+**Spec:** `docs/specs/15-ai-action-system.md`
+
+---
+
+## Context
+
+The narrative engine (Spec #13) produces only text. The DM must also be able to mutate game state — award loot, reveal locations, start encounters, modify stats, set story flags. These mutations must be reviewable by the Human DM, auditable, and extensible to future specs (notably the battle system). The design must not require touching existing code when new action types are added.
+
+---
+
+## Decisions
+
+### 1. Structured JSON from Ollama (`{ narrative, actions[] }`) with fallback to narrative-only on parse failure
+
+**Decision:** `OllamaNarrativeEngine` prompts Ollama to return a structured JSON object containing both the narrative text and an array of action objects. If Ollama cannot or does not return valid JSON, the engine catches the parse exception, logs a warning, and returns `NarrativeResponse` with `ProposedActions = []`. The system never crashes on malformed AI output.
+
+**Rationale:** A structured contract between the LLM and the game engine is the only way to reliably extract actionable intent from Ollama output. Embedding action hints in prose and parsing them with NLP would be fragile and untestable. The fallback-to-narrative-only rule preserves the player experience even when AI output is degraded.
+
+**Consequences:** Missy owns the prompt template that instructs Ollama on JSON shape. Parser must handle unknown `type` values gracefully (skip + warn). Parse failures are observable via `NarrativeLog.ProposedActionsJson = null`.
+
+**Alternatives considered:**
+- Parse action hints from narrative prose (rejected — too fragile, no reliable test surface)
+- Separate Ollama call for actions (rejected — doubles latency, desynchronises narrative and actions)
+
+---
+
+### 2. Handler-per-action-type pattern via DI (OCP compliant)
+
+**Decision:** `IAiActionHandler<TAction>` is a typed interface registered in DI. `AiActionDispatcher` resolves the correct handler by action type at runtime. Each action type has exactly one handler. Adding a new action type requires only: new enum value, new record, new handler, new DI registration — zero changes to existing handlers or dispatcher.
+
+**Rationale:** Open/Closed Principle applied directly. The handler registry is the extension point. The dispatcher is a thin orchestrator that does not need to know about specific action types. This pattern also makes unit testing trivial — each handler is independently testable in isolation.
+
+**Consequences:** DI container must have handlers registered before dispatcher is used. Unregistered action types return `ActionResult(false, "No handler registered for...")` — this is a documented failure mode, not an exception. Handler implementations live in Infrastructure; interfaces in Core.
+
+**Alternatives considered:**
+- Switch/case in dispatcher over `AiActionType` enum (rejected — violates OCP, requires modification for every new type)
+- MediatR command pattern (rejected — team decision prohibits MediatR by default; this custom pattern achieves the same result without the dependency)
+
+---
+
+### 3. `TriggerEncounterAction` is an intentional no-op stub — extensibility hook for the battle system
+
+**Decision:** `TriggerEncounterAction` is defined in Core with its handler returning `ActionResult(true, null)` and performing zero game-state mutations. The bot posts a visible stub message: `"Encounter triggered — battle system pending"`. This is **documented behaviour**, not silent failure.
+
+**Rationale:** The battle system is a future spec. Defining `TriggerEncounterAction` now allows Missy to include encounter triggers in Ollama prompts today. When the battle system spec is written, a new handler replaces the stub with no changes to the dispatcher, other handlers, or Core interfaces. The no-op stub ensures the `AiActionType` enum and `IAiAction` hierarchy are stable.
+
+**Consequences:** Danny must write a test asserting the stub returns `ActionResult(true, null)` with no side effects. Battle system spec author replaces the handler implementation only. The bot's stub message ensures Human DM is not confused by silent encounters.
+
+**Alternatives considered:**
+- Omit `TriggerEncounterAction` entirely until battle system spec (rejected — breaks OCP when added later, requires existing code changes; defining the hook now is safer)
+- Throw `NotImplementedException` (rejected — unacceptable in production; logged no-op is the correct pattern)
+
+---
+
+### 4. Human DM approval gate covers BOTH narrative AND actions — atomic approval
+
+**Decision:** Human DM approves or rejects a `NarrativeResponse` as a whole — narrative text and action list together. Actions cannot be approved while narrative is rejected, and vice versa. The exception is `/dm edit [text]`, which replaces narrative text but still dispatches actions. `/dm override-action` bypasses the AI entirely.
+
+**Rationale:** Allowing split approval (approve narrative, reject actions, or vice versa) creates confusing game states where players receive narration inconsistent with the actual game world. Atomic approval ensures consistency. The edit path allows Human DM to fix awkward prose without sacrificing the intended game-state change.
+
+**Consequences:** Human DM tooling must present narrative + action list together. Approval flow in Bot must hold both until Human DM responds. `Campaign.AutoApproveNarrative = false` is the default — production safety default.
+
+**Alternatives considered:**
+- Separate narrative approval from action approval (rejected — inconsistency risk, more complex UX)
+- Actions always auto-execute, narrative requires approval (rejected — violates Human DM override authority directive)
+
+---
+
+### 5. `PlayerInventoryItem.Source` enum tracks AI-awarded vs HumanDM-awarded vs starting items
+
+**Decision:** `PlayerInventoryItem.Source` is an enum with three values: `AiAwarded`, `HumanDmAwarded`, `Starting`. Set at creation time — not mutable.
+
+**Rationale:** Audit and game balance tracking require knowing how an item entered a player's inventory. AI-awarded items may need review in post-session analysis. Human DM awards are intentional overrides. Starting items are campaign setup. Conflating these sources loses meaningful provenance information.
+
+**Consequences:** `GiveItemActionHandler` always sets `Source = AiAwarded`. `/dm override-action give` sets `Source = HumanDmAwarded`. Campaign seeding sets `Source = Starting`. Danny must test all three paths.
+
+---
+
+### 6. `NarrativeFlag` as campaign-scoped boolean flags for story branching
+
+**Decision:** `NarrativeFlag` entity stores named boolean flags scoped to a `CampaignId`. Composite unique constraint on `(CampaignId, FlagName)` with upsert semantics (no duplicate error — `SetAt` is updated on re-set). Flags are created by `CreateNarrativeFlagAction` (AI) or `POST /api/campaigns/{id}/flags` (Human DM).
+
+**Rationale:** Story branching ("has_met_king = true", "cave_collapsed = true") requires a persistent, queryable flag store. Embedding flags in narrative text is unqueryable. Flags exposed via API enable Clara to build a flag editor and enable Missy to include current flag state in Ollama context (future enhancement).
+
+**Consequences:** Flag names are free-text strings — Human DM is responsible for naming discipline. Max length 100 enforced at application layer. Upsert-not-insert semantics prevent duplicate constraint errors from repeated AI flag sets.
+
+**Alternatives considered:**
+- JSON blob on Campaign entity (rejected — not queryable, not individually auditable)
+- Key-value pair table shared across multiple entity types (rejected — over-engineering; campaign-scoped flags are sufficient for now)
+
+
+# ADR: Narrative Engine & Location Engine Architecture
+
+**Author:** The Doctor  
+**Date:** 2026-04-06  
+**Status:** Proposed  
+**Specs:** #13 (Narrative Engine), #14 (Location Engine)
+
+---
+
+## 1. INarrativeEngine / ILocationEngine in Core — zero Ollama/HTTP types in Core
+
+**Decision:** Both `INarrativeEngine` and `ILocationEngine` are defined in `DungeonMaster.Core`. All context objects, response types, enums, and entity models are also in Core. `DungeonMaster.Infrastructure` implements these interfaces (`OllamaNarrativeEngine`, `LocationEngine`). No `HttpClient`, `OllamaClient`, or any Infrastructure type crosses the Core boundary.
+
+**Rationale:** Clean Architecture mandate — Core is the dependency inversion boundary. Tests of Core services mock `INarrativeEngine` with no Ollama dependency. Swapping Ollama for a different LLM backend (or a stub in CI) requires only an Infrastructure change.
+
+**Consequences:** All prompt-building logic (Missy's domain) lives in Infrastructure. Core only defines the *shape* of the context objects it passes in. Missy must not add Ollama-specific fields to Core context records.
+
+---
+
+## 2. Human DM approval flow for all AI narrative
+
+**Decision:** Every `NarrativeResponse` produced by `INarrativeEngine` is a *proposal*. It is NOT delivered to players until the Human DM approves (or `AutoApproveNarrative = true`). The four approval actions are: **Approve** (send as-is), **Edit then send**, **Reject** (AI retries with feedback), **Override** (Human DM writes the narrative themselves).
+
+**Rationale:** Foundational project constraint — Human DM has absolute authority (see `decisions.md` 2026-04-05T00:59:00Z). This is non-negotiable. All specs touching AI output must include this flow.
+
+**Consequences:** Every narrative-producing Discord command has a two-step response: bot sends proposal to Human DM, then sends the approved text to the campaign channel. This adds latency to auto-approve=false campaigns. The `NarrativeLog` entity records every proposal and decision for full auditability.
+
+**Override slash commands:** `/dm approve`, `/dm edit [text]`, `/dm reject [feedback]`, `/dm override [text]` — all restricted to users with the "Dungeon Master" Discord role.
+
+---
+
+## 3. AutoApproveNarrative campaign flag (default false)
+
+**Decision:** `Campaign` entity gains `AutoApproveNarrative` (bool, default `false`) and `OllamaModel` (string, default `"llama3"`). When `AutoApproveNarrative = true`, `NarrativeResponse.RequiresHumanReview = false` and the bot posts directly without a Human DM action.
+
+**Rationale:** Some campaigns may want a faster play experience where the Human DM trusts the AI output. The flag is campaign-level (not global) to allow per-campaign control. Default is `false` — safety-first; explicit opt-in to auto-approve.
+
+**Consequences:** Rory adds columns to the `Campaigns` table in the `AddNarrativeEngineSchema` migration. Clara exposes the toggle prominently in the management UI with a visual warning (yellow border) when enabled.
+
+---
+
+## 4. Location description caching — generated once, stored on node, Human DM editable
+
+**Decision:** `LocationNode` has two description fields: `Description` (Human DM authored, always present) and `GeneratedDescription` (nullable, set by Ollama on first visit). A third flag, `DescriptionEditedByHumanDm` (bool, default `false`), is set when the Human DM saves a custom description via the management UI.
+
+**Rules:**
+- If `DescriptionEditedByHumanDm = true` → use `GeneratedDescription` (the DM-edited value), skip Ollama always
+- If `GeneratedDescription` is not null and `LocationDiscovery` record exists → use cache, skip Ollama
+- Otherwise (first visit, no DM edit) → call Ollama, store result in `GeneratedDescription`
+- If Ollama unavailable → fall back to `Description` (Human DM authored), leave `GeneratedDescription` null for retry
+
+**Rationale:** Calling Ollama on every room visit would be expensive and inconsistent (descriptions would vary per visit). Caching gives players a consistent world. Human DM editorial control is paramount — once they edit a description, it's fixed.
+
+**Consequences:** `ILocationEngine` must load both the `LocationDiscovery` record and the `LocationNode.DescriptionEditedByHumanDm` flag before deciding whether to call `INarrativeEngine`. The "Regenerate with AI" button in the dungeon builder UI resets `DescriptionEditedByHumanDm = false` and clears `GeneratedDescription` — next visit regenerates.
+
+---
+
+## 5. Location hierarchy — World → Region → Settlement → District/Landmark → LocationNode (self-ref) → Exit
+
+**Decision:** Upper-tier geography uses dedicated entities (Region, Settlement, District, Landmark) because they have distinct attributes and query patterns. Room-level and dungeon-level geography uses a single self-referencing `LocationNode` entity covering Buildings, Dungeon Levels, Rooms, Ruins, and Wilderness areas.
+
+**Rationale:** Dedicated upper-tier entities give Clara a clean world-map view without complex type-discriminator queries. The `LocationNode` self-reference handles arbitrarily deep dungeon trees without a fixed-depth schema. This avoids the schema explosion of dedicated Room/Level/Building tables while keeping upper geography queryable by type.
+
+**Consequences:** Fuzzy name matching for `/travel` and `/go` commands must search across Settlement, District, Landmark, and LocationNode tables. Rory must implement a unified name resolution query. The `CampaignLocation` entity tracks both a `CurrentLocationNodeId` (for dungeon/building mode) and a `CurrentSettlementId` (for city mode) — one is active at a time.
+
+---
+
+## 6. CampaignLocation as single current-position record per campaign (not event-sourced)
+
+**Decision:** One `CampaignLocation` row per campaign, upserted on every move. It stores: `CurrentLocationNodeId` (nullable), `CurrentSettlementId` (nullable), `CurrentRegionId` (required), `LastMovedAt`.
+
+**Rationale:** The primary use case is "where is this campaign right now?" — a simple point-in-time query. Event sourcing the movement history would add complexity with no current benefit. Movement history can be inferred from `NarrativeLog` entries (which record location context) if needed in future. The bot restarts cleanly because `CampaignLocation` persists state.
+
+**Consequences:** No movement replay or undo. If a Human DM wants to teleport a party, they update `CampaignLocation` directly via the management UI (a future `/dm teleport` command or direct UI edit). Rory must ensure the upsert is atomic to avoid race conditions if two players issue commands simultaneously.
+
+---
+
+## 7. LocationDiscovery for per-campaign room tracking (not shared across campaigns)
+
+**Decision:** `LocationDiscovery` is a composite-PK join table: `(CampaignId, LocationNodeId)`. Two campaigns in the same dungeon have independent discovery records.
+
+**Rationale:** Each campaign has its own narrative history. Campaign A may have found a secret passage that Campaign B has not. Sharing discovery state would contaminate the narrative (hidden exits would appear pre-discovered for new campaigns). Per-campaign scoping is the only correct model for a DM-run tabletop sim.
+
+**Consequences:** `GetAvailableExitsAsync` must filter exits by the calling campaign's `LocationDiscovery` records (hidden exits only shown if discovered by *this* campaign). Danny must test the two-campaign isolation scenario explicitly.
+
+---
+
+## 8. Ollama called fresh for travel narrative; cached for room descriptions
+
+**Decision:** Room descriptions (`GenerateLocationDescriptionAsync`) are cached after first generation (see ADR #4). Travel narratives (`GenerateSceneDescriptionAsync`) are called fresh on every `/travel` command.
+
+**Rationale:** Room descriptions should be consistent — players should see the same dungeon room each time they enter it. Travel narratives describe a journey in motion; the context changes every time (different party composition, different weather, different recent events). Caching travel narrative would result in repetitive "you walk through the forest" text regardless of current circumstances.
+
+**Consequences:** Travel commands always incur an Ollama round-trip (subject to Human DM approval flow). Room visits after the first are instant (no Ollama call). Missy must ensure travel prompt context always includes current scene state to produce varied output.
+
+
+
