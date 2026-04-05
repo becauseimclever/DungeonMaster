@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | **Feature** | AI Action System |
-| **Issue** | [#15](https://github.com/becauseimclever/DungeonMaster/issues/15) |
+| **Issue** | [#16](https://github.com/becauseimclever/DungeonMaster/issues/16) |
 | **Status** | Draft |
 | **Author** | Fortinbra |
 | **Date** | 2026-04-05 |
