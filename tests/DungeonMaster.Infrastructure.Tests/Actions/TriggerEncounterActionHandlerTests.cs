@@ -14,17 +14,16 @@ namespace DungeonMaster.Infrastructure.Tests.Actions;
 public sealed class TriggerEncounterActionHandlerTests
 {
     private const string EncounterTypeAmbush = "Ambush";
-    private const string EncounterNotes      = "Three goblins emerge from the shadows.";
+    private const string EncounterNotes = "Three goblins emerge from the shadows.";
 
     // ── HandleAsync_Always_ReturnsSuccessWithoutSideEffects ───────────────────
-
     [Fact]
     public async Task HandleAsync_Always_ReturnsSuccessWithoutSideEffects()
     {
         // Arrange — no repositories; handler is a no-op stub
-        var logger  = new Mock<ILogger<TriggerEncounterActionHandler>>();
+        var logger = new Mock<ILogger<TriggerEncounterActionHandler>>();
         var handler = new TriggerEncounterActionHandler(logger.Object);
-        var action  = new TriggerEncounterAction(EncounterType: EncounterTypeAmbush, Notes: EncounterNotes);
+        var action = new TriggerEncounterAction(EncounterType: EncounterTypeAmbush, Notes: EncounterNotes);
 
         // Act
         var result = await handler.HandleAsync(action);
@@ -35,14 +34,13 @@ public sealed class TriggerEncounterActionHandlerTests
     }
 
     // ── HandleAsync_LogsEncounterTriggerAttempt ───────────────────────────────
-
     [Fact]
     public async Task HandleAsync_LogsEncounterTriggerAttempt()
     {
         // Arrange
-        var logger  = new Mock<ILogger<TriggerEncounterActionHandler>>();
+        var logger = new Mock<ILogger<TriggerEncounterActionHandler>>();
         var handler = new TriggerEncounterActionHandler(logger.Object);
-        var action  = new TriggerEncounterAction(EncounterType: EncounterTypeAmbush, Notes: null);
+        var action = new TriggerEncounterAction(EncounterType: EncounterTypeAmbush, Notes: null);
 
         // Act
         await handler.HandleAsync(action);

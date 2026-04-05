@@ -39,4 +39,16 @@ public interface IDiceService
         string rolledBy,
         Guid campaignId,
         CancellationToken cancellationToken = default);
+
+    /// <summary>Parses a dice expression and rolls it.</summary>
+    /// <param name="expression">The expression string to parse.</param>
+    /// <param name="rolledBy">The identity of who rolled.</param>
+    /// <param name="campaignId">The campaign identifier.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The dice roll result.</returns>
+    Task<DiceRollResult> ParseAndRollAsync(
+        string expression,
+        Guid rolledBy,
+        Guid campaignId,
+        CancellationToken cancellationToken = default);
 }

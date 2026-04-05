@@ -14,12 +14,12 @@ namespace DungeonMaster.Infrastructure.Tests.Actions;
 /// </summary>
 public sealed class CreateNarrativeFlagActionHandlerTests
 {
+    private const string FlagName = "boss_chamber_unlocked";
+    private const bool FlagValue = true;
+
     private static readonly Guid SampleCampaignId = new("e1000000-0000-0000-0000-000000000001");
-    private const string FlagName   = "boss_chamber_unlocked";
-    private const bool   FlagValue  = true;
 
     // ── HandleAsync_NewFlag_CreatesFlagRecord ─────────────────────────────────
-
     [Fact]
     public async Task HandleAsync_NewFlag_CreatesFlagRecord()
     {
@@ -27,25 +27,26 @@ public sealed class CreateNarrativeFlagActionHandlerTests
         var flagRepo = new Mock<IRepository<NarrativeFlag>>();
 
         flagRepo.Setup(r => r.GetAllAsync(It.IsAny<CancellationToken>()))
-                .ReturnsAsync([]);
+            .ReturnsAsync([]);
         flagRepo.Setup(r => r.AddAsync(It.IsAny<NarrativeFlag>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync((NarrativeFlag f, CancellationToken _) => f);
+            .ReturnsAsync((NarrativeFlag f, CancellationToken _) => f);
 
         var handler = new CreateNarrativeFlagActionHandler(flagRepo.Object);
-        var action  = new CreateNarrativeFlagAction(SampleCampaignId, FlagName, FlagValue);
+        var action = new CreateNarrativeFlagAction(SampleCampaignId, FlagName, FlagValue);
 
         // Act
         var result = await handler.HandleAsync(action);
 
         // Assert
         result.Success.ShouldBeTrue();
-        flagRepo.Verify(r => r.AddAsync(
-            It.Is<NarrativeFlag>(f => f.FlagName == FlagName && f.Value == FlagValue),
-            It.IsAny<CancellationToken>()), Times.Once);
+        flagRepo.Verify(
+            r => r.AddAsync(
+                It.Is<NarrativeFlag>(f => f.FlagName == FlagName && f.Value == FlagValue),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
     }
 
     // ── HandleAsync_ExistingFlag_UpdatesFlagValue ─────────────────────────────
-
     [Fact]
     public async Task HandleAsync_ExistingFlag_UpdatesFlagValue()
     {
@@ -53,33 +54,36 @@ public sealed class CreateNarrativeFlagActionHandlerTests
         var existingFlag = new NarrativeFlag
         {
             CampaignId = SampleCampaignId,
-            FlagName   = FlagName,
-            Value      = false,
+            FlagName = FlagName,
+            Value = false,
         };
 
         var flagRepo = new Mock<IRepository<NarrativeFlag>>();
 
         flagRepo.Setup(r => r.GetAllAsync(It.IsAny<CancellationToken>()))
-                .ReturnsAsync([existingFlag]);
+            .ReturnsAsync([existingFlag]);
         flagRepo.Setup(r => r.UpdateAsync(It.IsAny<NarrativeFlag>(), It.IsAny<CancellationToken>()))
-                .Returns(Task.CompletedTask);
+            .ReturnsAsync((NarrativeFlag f, CancellationToken _) => f);
 
         var handler = new CreateNarrativeFlagActionHandler(flagRepo.Object);
-        var action  = new CreateNarrativeFlagAction(SampleCampaignId, FlagName, Value: true);
+        var action = new CreateNarrativeFlagAction(SampleCampaignId, FlagName, Value: true);
 
         // Act
         var result = await handler.HandleAsync(action);
 
         // Assert — handler must update, not insert, when flag already exists
         result.Success.ShouldBeTrue();
-        flagRepo.Verify(r => r.UpdateAsync(
-            It.Is<NarrativeFlag>(f => f.FlagName == FlagName && f.Value == true),
-            It.IsAny<CancellationToken>()), Times.Once);
-        flagRepo.Verify(r => r.AddAsync(It.IsAny<NarrativeFlag>(), It.IsAny<CancellationToken>()), Times.Never);
+        flagRepo.Verify(
+            r => r.UpdateAsync(
+                It.Is<NarrativeFlag>(f => f.FlagName == FlagName && f.Value),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+        flagRepo.Verify(
+            r => r.AddAsync(It.IsAny<NarrativeFlag>(), It.IsAny<CancellationToken>()),
+            Times.Never);
     }
 
     // ── HandleAsync_FlagIsCampaignScoped_NotGlobal ────────────────────────────
-
     [Fact]
     public async Task HandleAsync_FlagIsCampaignScoped_NotGlobal()
     {
@@ -89,13 +93,13 @@ public sealed class CreateNarrativeFlagActionHandlerTests
         var flagRepo = new Mock<IRepository<NarrativeFlag>>();
 
         flagRepo.Setup(r => r.GetAllAsync(It.IsAny<CancellationToken>()))
-                .ReturnsAsync([]);
+            .ReturnsAsync([]);
         flagRepo.Setup(r => r.AddAsync(It.IsAny<NarrativeFlag>(), It.IsAny<CancellationToken>()))
-                .Callback<NarrativeFlag, CancellationToken>((f, _) => capturedFlag = f)
-                .ReturnsAsync((NarrativeFlag f, CancellationToken _) => f);
+            .Callback<NarrativeFlag, CancellationToken>((f, _) => capturedFlag = f)
+            .ReturnsAsync((NarrativeFlag f, CancellationToken _) => f);
 
         var handler = new CreateNarrativeFlagActionHandler(flagRepo.Object);
-        var action  = new CreateNarrativeFlagAction(SampleCampaignId, FlagName, FlagValue);
+        var action = new CreateNarrativeFlagAction(SampleCampaignId, FlagName, FlagValue);
 
         // Act
         await handler.HandleAsync(action);

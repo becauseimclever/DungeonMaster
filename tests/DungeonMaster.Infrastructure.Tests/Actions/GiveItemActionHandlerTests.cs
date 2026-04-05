@@ -14,35 +14,27 @@ namespace DungeonMaster.Infrastructure.Tests.Actions;
 /// </summary>
 public sealed class GiveItemActionHandlerTests
 {
-    private static readonly Guid SamplePlayerId    = new("c1000000-0000-0000-0000-000000000001");
-    private static readonly Guid SampleItemId      = new("c1000000-0000-0000-0000-000000000002");
-    private static readonly Guid SampleCharacterId = new("c1000000-0000-0000-0000-000000000003");
     private const int DefaultQuantity = 1;
 
-    // ── Helpers ───────────────────────────────────────────────────────────────
-
-    private static CharacterSheet BuildCharacterSheet() =>
-        new() { Id = SampleCharacterId, PlayerId = SamplePlayerId };
-
-    private static Item BuildItem() =>
-        new() { Id = SampleItemId, Name = "Sword of Flames", IsAvailable = true };
+    private static readonly Guid SamplePlayerId = new("c1000000-0000-0000-0000-000000000001");
+    private static readonly Guid SampleItemId = new("c1000000-0000-0000-0000-000000000002");
+    private static readonly Guid SampleCharacterId = new("c1000000-0000-0000-0000-000000000003");
 
     // ── HandleAsync_ValidAction_AddsPlayerInventoryItem ───────────────────────
-
     [Fact]
     public async Task HandleAsync_ValidAction_AddsPlayerInventoryItem()
     {
         // Arrange
-        var inventoryRepo  = new Mock<IRepository<PlayerInventoryItem>>();
-        var characterRepo  = new Mock<IRepository<CharacterSheet>>();
-        var itemRepo       = new Mock<IRepository<Item>>();
+        var inventoryRepo = new Mock<IRepository<PlayerInventoryItem>>();
+        var characterRepo = new Mock<IRepository<CharacterSheet>>();
+        var itemRepo = new Mock<IRepository<Item>>();
 
         characterRepo.Setup(r => r.GetByIdAsync(SamplePlayerId, It.IsAny<CancellationToken>()))
-                     .ReturnsAsync(BuildCharacterSheet());
+            .ReturnsAsync(BuildCharacterSheet());
         itemRepo.Setup(r => r.GetByIdAsync(SampleItemId, It.IsAny<CancellationToken>()))
-                .ReturnsAsync(BuildItem());
+            .ReturnsAsync(BuildItem());
         inventoryRepo.Setup(r => r.AddAsync(It.IsAny<PlayerInventoryItem>(), It.IsAny<CancellationToken>()))
-                     .ReturnsAsync((PlayerInventoryItem item, CancellationToken _) => item);
+            .ReturnsAsync((PlayerInventoryItem item, CancellationToken _) => item);
 
         var handler = new GiveItemActionHandler(inventoryRepo.Object, characterRepo.Object, itemRepo.Object);
         var action = new GiveItemAction(SamplePlayerId, SampleItemId, DefaultQuantity);
@@ -52,11 +44,12 @@ public sealed class GiveItemActionHandlerTests
 
         // Assert
         result.Success.ShouldBeTrue();
-        inventoryRepo.Verify(r => r.AddAsync(It.IsAny<PlayerInventoryItem>(), It.IsAny<CancellationToken>()), Times.Once);
+        inventoryRepo.Verify(
+            r => r.AddAsync(It.IsAny<PlayerInventoryItem>(), It.IsAny<CancellationToken>()),
+            Times.Once);
     }
 
     // ── HandleAsync_ValidAction_SetsSourceToAiDrop ────────────────────────────
-
     [Fact]
     public async Task HandleAsync_ValidAction_SetsSourceToAiDrop()
     {
@@ -65,15 +58,15 @@ public sealed class GiveItemActionHandlerTests
 
         var inventoryRepo = new Mock<IRepository<PlayerInventoryItem>>();
         var characterRepo = new Mock<IRepository<CharacterSheet>>();
-        var itemRepo      = new Mock<IRepository<Item>>();
+        var itemRepo = new Mock<IRepository<Item>>();
 
         characterRepo.Setup(r => r.GetByIdAsync(SamplePlayerId, It.IsAny<CancellationToken>()))
-                     .ReturnsAsync(BuildCharacterSheet());
+            .ReturnsAsync(BuildCharacterSheet());
         itemRepo.Setup(r => r.GetByIdAsync(SampleItemId, It.IsAny<CancellationToken>()))
-                .ReturnsAsync(BuildItem());
+            .ReturnsAsync(BuildItem());
         inventoryRepo.Setup(r => r.AddAsync(It.IsAny<PlayerInventoryItem>(), It.IsAny<CancellationToken>()))
-                     .Callback<PlayerInventoryItem, CancellationToken>((item, _) => capturedItem = item)
-                     .ReturnsAsync((PlayerInventoryItem item, CancellationToken _) => item);
+            .Callback<PlayerInventoryItem, CancellationToken>((item, _) => capturedItem = item)
+            .ReturnsAsync((PlayerInventoryItem item, CancellationToken _) => item);
 
         var handler = new GiveItemActionHandler(inventoryRepo.Object, characterRepo.Object, itemRepo.Object);
         var action = new GiveItemAction(SamplePlayerId, SampleItemId, DefaultQuantity);
@@ -86,18 +79,17 @@ public sealed class GiveItemActionHandlerTests
         capturedItem!.Source.ShouldBe(PlayerInventoryItemSource.AiDrop);
     }
 
-    // ── HandleAsync_CharacterNotFound_ReturnsFailure ───────────────────────────
-
+    // ── HandleAsync_CharacterNotFound_ReturnsFailure ──────────────────────────
     [Fact]
     public async Task HandleAsync_CharacterNotFound_ReturnsFailure()
     {
         // Arrange
         var inventoryRepo = new Mock<IRepository<PlayerInventoryItem>>();
         var characterRepo = new Mock<IRepository<CharacterSheet>>();
-        var itemRepo      = new Mock<IRepository<Item>>();
+        var itemRepo = new Mock<IRepository<Item>>();
 
         characterRepo.Setup(r => r.GetByIdAsync(SamplePlayerId, It.IsAny<CancellationToken>()))
-                     .ReturnsAsync((CharacterSheet?)null);
+            .ReturnsAsync((CharacterSheet?)null);
 
         var handler = new GiveItemActionHandler(inventoryRepo.Object, characterRepo.Object, itemRepo.Object);
         var action = new GiveItemAction(SamplePlayerId, SampleItemId, DefaultQuantity);
@@ -108,23 +100,24 @@ public sealed class GiveItemActionHandlerTests
         // Assert
         result.Success.ShouldBeFalse();
         result.ErrorMessage.ShouldNotBeNullOrWhiteSpace();
-        inventoryRepo.Verify(r => r.AddAsync(It.IsAny<PlayerInventoryItem>(), It.IsAny<CancellationToken>()), Times.Never);
+        inventoryRepo.Verify(
+            r => r.AddAsync(It.IsAny<PlayerInventoryItem>(), It.IsAny<CancellationToken>()),
+            Times.Never);
     }
 
     // ── HandleAsync_ItemNotFound_ReturnsFailure ───────────────────────────────
-
     [Fact]
     public async Task HandleAsync_ItemNotFound_ReturnsFailure()
     {
         // Arrange
         var inventoryRepo = new Mock<IRepository<PlayerInventoryItem>>();
         var characterRepo = new Mock<IRepository<CharacterSheet>>();
-        var itemRepo      = new Mock<IRepository<Item>>();
+        var itemRepo = new Mock<IRepository<Item>>();
 
         characterRepo.Setup(r => r.GetByIdAsync(SamplePlayerId, It.IsAny<CancellationToken>()))
-                     .ReturnsAsync(BuildCharacterSheet());
+            .ReturnsAsync(BuildCharacterSheet());
         itemRepo.Setup(r => r.GetByIdAsync(SampleItemId, It.IsAny<CancellationToken>()))
-                .ReturnsAsync((Item?)null);
+            .ReturnsAsync((Item?)null);
 
         var handler = new GiveItemActionHandler(inventoryRepo.Object, characterRepo.Object, itemRepo.Object);
         var action = new GiveItemAction(SamplePlayerId, SampleItemId, DefaultQuantity);
@@ -135,6 +128,15 @@ public sealed class GiveItemActionHandlerTests
         // Assert
         result.Success.ShouldBeFalse();
         result.ErrorMessage.ShouldNotBeNullOrWhiteSpace();
-        inventoryRepo.Verify(r => r.AddAsync(It.IsAny<PlayerInventoryItem>(), It.IsAny<CancellationToken>()), Times.Never);
+        inventoryRepo.Verify(
+            r => r.AddAsync(It.IsAny<PlayerInventoryItem>(), It.IsAny<CancellationToken>()),
+            Times.Never);
     }
+
+    // ── Helpers ───────────────────────────────────────────────────────────────
+    private static CharacterSheet BuildCharacterSheet() =>
+        new() { Id = SampleCharacterId, PlayerId = SamplePlayerId };
+
+    private static Item BuildItem() =>
+        new() { Id = SampleItemId, Name = "Sword of Flames", IsAvailable = true };
 }
