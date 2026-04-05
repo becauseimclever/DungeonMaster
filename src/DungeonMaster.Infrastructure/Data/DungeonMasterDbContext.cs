@@ -1,5 +1,6 @@
 using DungeonMaster.Core.AiConfig;
 using DungeonMaster.Core.Entities;
+using DungeonMaster.Core.Images;
 using DungeonMaster.Core.Locations;
 using DungeonMaster.Infrastructure.Configurations;
 using Microsoft.EntityFrameworkCore;
@@ -73,6 +74,9 @@ public class DungeonMasterDbContext : DbContext
     /// <summary>Gets the AI model configurations DbSet.</summary>
     public DbSet<AiModelConfiguration> AiModelConfigurations => Set<AiModelConfiguration>();
 
+    /// <summary>Gets the stored images DbSet.</summary>
+    public DbSet<StoredImage> StoredImages => Set<StoredImage>();
+
     /// <inheritdoc/>
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
@@ -116,5 +120,6 @@ public class DungeonMasterDbContext : DbContext
         modelBuilder.ApplyConfiguration(new CampaignConfiguration());
         modelBuilder.ApplyConfiguration(new CampaignPlayerConfiguration());
         modelBuilder.ApplyConfiguration(new AiModelConfigurationConfiguration());
+        modelBuilder.ApplyConfiguration(new StoredImageConfiguration());
     }
 }

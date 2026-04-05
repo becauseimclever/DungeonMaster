@@ -8,6 +8,19 @@
 
 ## Learnings
 
+### 2026-04-09 — Spec #17 Image Management
+
+**Status:** ✅ Complete (Core + Infrastructure + API wired)
+
+**What was done:**
+- Added StoredImage EF configuration + DbSet and implemented ImageService (disk storage + Ollama base64 generation)
+- Added ImageController endpoints for upload, generate, stream, and delete with auth policies
+- Enabled infrastructure image tests and aligned test constants
+
+**Test Results:**
+- Infrastructure image tests: 6/6 passing
+- Core image tests could not run due to unrelated missing Enemy/Encounter types in Core test project
+
 ### 2026-04-08 — Spec #7 Campaign Init (CLOSED)
 
 **Status:** ✅ Closed

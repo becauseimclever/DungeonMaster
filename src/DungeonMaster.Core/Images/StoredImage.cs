@@ -1,11 +1,10 @@
+using DungeonMaster.Core.Entities;
+
 namespace DungeonMaster.Core.Images;
 
 /// <summary>Represents stored image metadata.</summary>
-public sealed class StoredImage
+public sealed class StoredImage : BaseEntity
 {
-    /// <summary>Gets or sets the image identifier.</summary>
-    public Guid Id { get; set; }
-
     /// <summary>Gets or sets the file name.</summary>
     public string FileName { get; set; } = string.Empty;
 

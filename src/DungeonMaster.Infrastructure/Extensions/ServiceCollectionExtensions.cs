@@ -1,11 +1,13 @@
 using DungeonMaster.Core.Actions;
 using DungeonMaster.Core.AiConfig;
+using DungeonMaster.Core.Images;
 using DungeonMaster.Core.Locations;
 using DungeonMaster.Core.Narrative;
 using DungeonMaster.Core.Repositories;
 using DungeonMaster.Infrastructure.Actions;
 using DungeonMaster.Infrastructure.AiConfig;
 using DungeonMaster.Infrastructure.Data;
+using DungeonMaster.Infrastructure.Images;
 using DungeonMaster.Infrastructure.Locations;
 using DungeonMaster.Infrastructure.Ollama;
 using DungeonMaster.Infrastructure.Repositories;
@@ -35,6 +37,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<INarrativeLogRepository, NarrativeLogRepository>();
         services.AddScoped<ILocationEngine, LocationEngine>();
         services.AddScoped<IOllamaModelRegistry, OllamaModelRegistry>();
+        services.AddScoped<IImageService, ImageService>();
 
         services.AddScoped<IAiActionDispatcher, AiActionDispatcher>();
         services.AddScoped<IAiActionHandler<GiveItemAction>, GiveItemActionHandler>();

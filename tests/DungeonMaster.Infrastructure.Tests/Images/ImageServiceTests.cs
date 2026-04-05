@@ -1,5 +1,5 @@
 using DungeonMaster.Core.Images;
-using DungeonMaster.Core.Tests.Images;
+using DungeonMaster.Core.Repositories;
 using DungeonMaster.Infrastructure.Images;
 using Moq;
 using Shouldly;
@@ -29,7 +29,7 @@ public class ImageServiceTests
 
         _mockRepository
             .Setup(x => x.AddAsync(It.IsAny<StoredImage>(), It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
+            .ReturnsAsync((StoredImage image, CancellationToken ct) => image);
 
         var result = await _imageService.StoreUploadAsync(fileName, contentType, fileSize, stream, CancellationToken.None);
 
@@ -49,12 +49,14 @@ public class ImageServiceTests
         var stream = new MemoryStream(new byte[1024]);
 
         _mockRepository
-            .Setup(x => x.AddAsync(It.Is<StoredImage>(img =>
-                img.FileName == fileName &&
-                img.ContentType == contentType &&
-                img.FileSizeBytes == fileSize &&
-                !img.GeneratedByAi), It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
+            .Setup(x => x.AddAsync(
+                It.Is<StoredImage>(img =>
+                    img.FileName == fileName
+                    && img.ContentType == contentType
+                    && img.FileSizeBytes == fileSize
+                    && !img.GeneratedByAi),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync((StoredImage image, CancellationToken ct) => image);
 
         var result = await _imageService.StoreUploadAsync(fileName, contentType, fileSize, stream, CancellationToken.None);
 
@@ -86,7 +88,7 @@ public class ImageServiceTests
 
         _mockRepository
             .Setup(x => x.AddAsync(It.IsAny<StoredImage>(), It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
+            .ReturnsAsync((StoredImage image, CancellationToken ct) => image);
 
         await Should.ThrowAsync<Exception>(async () =>
             await _imageService.GenerateAsync(prompt, modelName, CancellationToken.None));
@@ -105,7 +107,7 @@ public class ImageServiceTests
 
         _mockRepository
             .Setup(x => x.AddAsync(It.IsAny<StoredImage>(), It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
+            .ReturnsAsync((StoredImage image, CancellationToken ct) => image);
 
         await Should.ThrowAsync<Exception>(async () =>
             await _imageService.GenerateAsync(prompt, modelName, CancellationToken.None));

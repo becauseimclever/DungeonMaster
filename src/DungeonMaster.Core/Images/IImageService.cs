@@ -27,6 +27,12 @@ public interface IImageService
         string modelName,
         CancellationToken cancellationToken = default);
 
+    /// <summary>Gets an image metadata record.</summary>
+    /// <param name="imageId">Image identifier.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The stored image, or <c>null</c> if not found.</returns>
+    Task<StoredImage?> GetImageAsync(Guid imageId, CancellationToken cancellationToken = default);
+
     /// <summary>Gets an image stream.</summary>
     /// <param name="imageId">Image identifier.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
