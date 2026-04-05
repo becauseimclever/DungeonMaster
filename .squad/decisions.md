@@ -311,6 +311,36 @@ Specs are approved by The Doctor before implementation. Danny reads the Test Sce
 
 ---
 
+### 2026-04-05: Clara Spec #3 UI Shell Implementation
+
+**By:** Clara (via Copilot)
+
+**What:** Implemented UI shell components using existing dm- prefixed classes (`dm-titlebar__brand/login/theme`, `dm-nav` + `dm-nav--collapsed`, `dm-right-panel`, `dm-theme-selector`, `dm-content`).
+
+**Details:**
+- ThemeSelector persists theme to `localStorage.setItem` with key `dm-theme`; JS interop failures are ignored in non-browser/test contexts.
+- LoginDisplay uses `AuthenticationStateProvider` directly (no `AuthorizeView`) to keep tests independent of auth wiring; MainLayout leaves TitleBar slots empty so pages can inject login/theme controls as needed.
+- Added `DungeonMaster.Shared.AppRoles` constants and lightweight bUnit auth helpers to keep web tests self-contained.
+
+**Why:** Foundation for component-based UI development with theme persistence and auth support.
+
+---
+
+### 2026-04-05: Rory Spec #16 Implementation Decisions
+
+**By:** Rory (via Copilot)
+
+**What:** DiceService and parsing logic architectural decisions.
+
+**Details:**
+- DiceService uses RandomNumberGenerator.GetInt32 for cryptographically secure rolls.
+- Parsing returns Result<TValue, TError> with an IsOk flag rather than throwing exceptions.
+- DiceRoll.WithOverride uses an immutable record copy, preserving OriginalTotal while adding override metadata.
+
+**Why:** Secure random generation, functional error handling, immutable roll history tracking.
+
+---
+
 ## copilot-directive-audit-cadence.md
 
 ### 2026-04-05T01:28:44Z: User directive
