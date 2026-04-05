@@ -308,3 +308,166 @@ Specs are approved by The Doctor before implementation. Danny reads the Test Sce
 - All meaningful changes require team consensus
 - Document architectural decisions here (ADRs in this section)
 - Keep history focused on work, decisions focused on direction
+
+---
+
+## copilot-directive-audit-cadence.md
+
+### 2026-04-05T01:28:44Z: User directive
+**By:** Fortinbra
+**What:** Every 10th issue is a full audit of the prior 10 specs: compliance with copilot-instructions.md, completion verification, and next-direction proposals. Issue #10 covers #1-#9.
+
+---
+
+## copilot-directive-character-options.md
+
+### 2026-04-05T01:21:54Z: User directive
+**By:** Fortinbra (via Copilot)
+**What:** Character sheet creation must use constrained selection lists — players choose from pre-defined options for class, race, spells, and any other character-building choices. Free-text is NOT permitted for these fields.
+**Rules:**
+- Character options (class, race, available spells, etc.) are stored as managed reference data in the database
+- The Human DM controls what options are available — adding, editing, enabling/disabling entries
+- Ship with placeholder seed data initially (e.g., Fighter/Wizard/Rogue for class, Human/Elf/Dwarf for race, a handful of placeholder spells)
+- Real D&D 5e SRD data populated later by the Human DM via the management UI
+- The `IsAvailable` flag pattern (already established in spec #6 for Item Catalog) applies here: DM can gate what players can actually select
+**Implications:**
+- Spec #9 (Character Sheets) must be updated: class and race fields become FK references to `CharacterClass` and `CharacterRace` tables, not strings
+- Spec #5 (Ruleset Management) or spec #4 (World Building) may need `CharacterClass` and `CharacterRace` as managed entities
+- Discord modal for character creation must present select menus (Discord `SelectMenuComponent`), not text inputs, for constrained fields
+- Seed data migration must be included in spec #9 or the Infrastructure project
+**Why:** User request — fundamental constraint on character creation UX and data integrity.
+
+---
+
+## the-doctor-character-options-adr.md
+
+# ADR: Character Options Architecture — Constrained Selection with Managed Reference Data
+
+**Date:** 2025-01-21
+**Author:** The Doctor
+**Status:** Approved
+
+### Summary
+
+Character sheet creation now uses constrained selection lists instead of free-text input. Players choose from pre-defined options for class and race stored as managed reference data in the database. The Human DM controls what options are available via the management UI. The system ships with placeholder seed data and will be populated with full D&D 5e SRD data later.
+
+### Context
+
+**User Directive (Fortinbra):**
+> Character sheet creation must use constrained selection lists. Players choose from pre-defined options for class, race, spells, and other character-building choices. Free-text is NOT permitted for these fields.
+> - Character options stored as managed reference data in the database
+> - The Human DM controls what options are available (add/edit/enable/disable)
+> - Ship with placeholder seed data (e.g., Fighter/Wizard/Rogue for class, Human/Elf/Dwarf for race)
+> - Real D&D 5e SRD data populated later by the Human DM via the management UI
+> - The `IsAvailable` flag pattern (from spec #6 Item Catalog) applies
+> - Discord modals must use SelectMenuComponent for constrained fields, not TextInputComponent
+
+**Problem:**
+The original spec #9 design used free-text fields (`Race: string`, `Class: string`) on the `CharacterSheet` entity. This creates several issues:
+1. **No validation**: Players could enter invalid or nonsensical values
+2. **No DM control**: No way for DM to gate which classes/races are available
+3. **Inconsistency**: Different spellings/capitalization
+4. **No metadata**: No place to store class hit die, race traits, descriptions
+5. **Poor AI context**: Ollama receives inconsistent free-text instead of structured data
+
+**Constraints:**
+- Discord API limitation: `SelectMenuComponent` cannot appear inside modals (only `TextInputComponent` allowed in modals)
+- Discord `SelectMenuComponent` has a 25-option limit
+- Must follow the `IsAvailable` pattern from spec #6 (Item Catalog)
+- Must ship with minimal placeholder seed data (full SRD data is future work)
+
+### Decisions
+
+#### 1. CharacterClass and CharacterRace Placement — Option B: Standalone Reference Data in Core Domain
+
+**Decision:** CharacterClass and CharacterRace are standalone reference data entities in the Core domain, independent of rulesets.
+
+**Option B: Standalone reference data in Core domain** ✅ CHOSEN
+- Classes/races are independent reference data managed via their own CRUD APIs
+- Simpler queries: `SELECT * FROM CharacterClasses WHERE IsAvailable = true`
+- Easier to manage: DM has dedicated UI for character options
+- Aligns with SOLID (SRP — character options are distinct from ruleset rules)
+
+**Rejected alternatives:**
+- **Option A (Part of Ruleset Management):** Over-engineered. D&D 5e SRD is the only ruleset planned. Adds unnecessary coupling.
+- **Option C (Part of spec #9):** Violates SRP. Character sheet setup should not own reference data.
+
+#### 2. Discord SelectMenuComponent Outside Modals Constraint
+
+**Decision:** Character creation flow is split into 3 steps to work within Discord API constraints.
+
+1. **Step 1 Modal:** Name (text), Background (text)
+2. **Step 2 Message Components:** Class (SelectMenuComponent), Race (SelectMenuComponent)
+3. **Step 3 Modal:** STR, DEX, CON, INT, WIS, CHA (6 integer text inputs)
+
+#### 3. IsAvailable Flag Pattern Applied to Character Reference Data
+
+**Decision:** CharacterClass and CharacterRace entities include `IsAvailable` boolean field (default true). Same pattern as spec #6 Item Catalog.
+
+#### 4. Seed Data Strategy — Minimal Placeholder Data
+
+**Decision:** Ship with 5 placeholder classes (Fighter, Wizard, Rogue, Cleric, Ranger) and 5 placeholder races (Human, Elf, Dwarf, Halfling, Half-Orc). Full D&D 5e SRD data populated later by Human DM.
+
+#### 5. Available Spells — Reference Item Catalog (Spec #6)
+
+**Decision:** Character spells stored as `KnownSpells` JSON array of spell names (text array). Migration to FK references is future work.
+
+### Consequences
+
+**Positive:** Data integrity, DM control, consistency, better AI context, extensibility, reusability.
+**Negative:** 3 new tables, migration complexity, 3-step Discord flow.
+**Risks:** Discord 25-option limit (mitigate: truncate alphabetically, log warning); ruleset-specific classes in future (mitigate: add `RulesetId` FK in future migration).
+
+---
+
+## the-doctor-spec-review-adr.md
+
+# ADR: Spec Review Pass — Status Updates and Cross-Spec Alignment
+
+**Date:** 2026-04-05
+**Author:** The Doctor
+**Status:** Approved
+
+### Summary
+
+All 9 feature specs reviewed for architectural soundness, cross-spec consistency, and alignment with team decisions. 2 specs implemented (#1, #2), 7 specs approved for implementation (#3–#9).
+
+### Review Outcomes
+
+**Specs #1 and #2 — IMPLEMENTED ✓**
+- Spec #1 (Solution Structure): Done. Commits: c6a61bb, 6c24eb4, 870c00a. GitHub issue #1 closed.
+- Spec #2 (GitHub Actions CI/CD): Done. Commit: f8f074e. GitHub issue #2 closed.
+
+**Specs #3–#9 — APPROVED FOR IMPLEMENTATION ✓**
+All passed architectural review with no blocking issues.
+
+| Spec | Title | Status | GitHub Issue |
+|---|---|---|---|
+| #1 | Solution Structure | ✅ Done | Closed |
+| #2 | GitHub Actions CI/CD | ✅ Done | Closed |
+| #3 | UI Shell | ✅ Approved | Open |
+| #4 | World Building | ✅ Approved | Open |
+| #5 | Ruleset Management | ✅ Approved | Open |
+| #6 | Item Catalog | ✅ Approved | Open |
+| #7 | Campaign Initialization | ✅ Approved | Open |
+| #8 | Player Enrollment | ✅ Approved | Open |
+| #9 | Character Sheet Setup | ✅ Approved | Open |
+
+### Cross-Spec Dependency Order
+
+- **Tier 1 (No deps):** Specs #3, #4, #5, #6
+- **Tier 2:** Spec #7 (depends on #4, #5)
+- **Tier 3:** Spec #8 (depends on #4, #7)
+- **Tier 4:** Spec #9 (depends on #4, #8)
+
+### Watch Points
+
+1. Spec #3: CSS custom property contract enforced (no hardcoded values)
+2. Spec #4: Singleton (World) upsert pattern works correctly
+3. Spec #5: Base rulesets have no PUT/DELETE endpoints
+4. Spec #6: Markdig with `DisableHtml()` — XSS injection tests mandatory
+5. Spec #7: Postgres unique partial index syntax validated in migration
+6. Spec #8: Discord button security — only invited user can accept their own invite
+7. Spec #9: Discord SelectMenu population from CharacterClasses/CharacterRaces; IsAvailable gating tested
+
+**Next phase:** Danny's TDD kickoff for specs #3–#9, Rory/Clara implementation to pass tests.

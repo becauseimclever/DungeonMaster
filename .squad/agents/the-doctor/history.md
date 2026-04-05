@@ -227,3 +227,24 @@
 - **GitHub Issue Updated:** Issue #9 comment added summarizing spec revision.
 - **Commit:** `docs: revise spec #9 — constrained character options, CharacterClass/Race entities, seed data`
 
+---
+
+### Wave 2 Closing — Three agents completed
+
+**the-doctor-spec9-revision:**
+- Revised spec #9: CharacterClassId/CharacterRaceId FK pattern, 3-step Discord flow, new character-options API, seed data, ADR written
+- Key decision: CharacterClass/Race as standalone reference data (not under Ruleset Management)
+- Commits: 5ec044b, 7040fd7
+
+**the-doctor-issue-review:**
+- Full review of issues #1–#9
+- Closed #1 and #2 (implemented), approved #3–#9
+- ADR created for spec review findings
+- Established implementation dependency tiers (1-4)
+
+**the-doctor-issue-10:**
+- Created audit spec #10 (docs/specs/10-audit-specs-1-9.md)
+- Created GitHub issue #10 [AUDIT] Specs #1–#9
+- 8 findings: 3 High (missing DbContext spec, missing Auth spec, PlayerCharacter FK violation), 2 Medium, 3 Low
+- 12 recommendations for next issues (#11–#22)
+
