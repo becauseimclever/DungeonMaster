@@ -17,3 +17,10 @@
 - Ollama runs on host PC — NOT containerised. Bot accesses it via HTTP.
 - Discord.Net slash commands. PostgreSQL with EF Core migrations. No Docker for local dev.
 - **Architecture target**: `DungeonMaster.Core` owns all interfaces and domain models. Infrastructure implements. API and Bot are thin entry points.
+
+### Spec template created
+- Location: docs/specs/TEMPLATE.md
+- README: docs/specs/README.md  
+- Filename convention: {issue-number}-{feature-slug}.md
+- Test Scenarios section is the TDD gate — Danny reads it to write failing tests first
+- Spec must be approved by The Doctor before implementation begins
