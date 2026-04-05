@@ -89,3 +89,11 @@
   5. Confirm GitHub Release is created with changelog
   6. Verify Pi 5 deploy step runs (may fail if SSH secrets not configured yet — document clearly)
 
+### 2026-04-05 — Cross-team context from Wave 1-2 completion
+
+- **Rory completed Spec #1** (11-project solution, Directory.Build.props, StyleCop): Solution is build-clean (0 errors, 0 warnings). `.slnx` is the solution file format for .NET 10.
+- **Danny completed test infrastructure** (Moq 4.20.72, Shouldly 4.3.0, bUnit 2.7.2): All test projects discoverable and running. 5 placeholder tests passing. CI workflows will verify coverage on each PR.
+- **CI/CD is live** — Danny will verify first PR runs workflows green. Coverage comments will appear automatically on PRs.
+- **Human DM override is foundational** — Make sure specs touching AI DM (Missy's work) include override mechanisms. Relevant for Ollama integration in docker-compose.pi.yml and deployment guides.
+- **Next wave:** Clara replaces Bootstrap. The Doctor delivers specs. Danny writes failing tests from specs. Your CI/CD pipelines verify them automatically.
+

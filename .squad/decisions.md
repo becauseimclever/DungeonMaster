@@ -34,6 +34,35 @@
 
 ---
 
+### 2026-04-05T00:59:00Z: Human Dungeon Master override authority
+
+**By:** Fortinbra (via Copilot)
+
+**What:** The Human Dungeon Master has final say over the AI Dungeon Master (Ollama) at all times. The Human DM can override any AI DM decision, narrative output, ruling, or action — immediately and without restriction. The AI DM defers to the Human DM whenever a conflict or override occurs.
+
+**Implications:**
+- All AI DM outputs (narration, rulings, NPC actions) must be presented as proposals the Human DM can intercept
+- The bot must expose override mechanisms (slash commands or UI) for the Human DM to inject narrative, correct rulings, or redirect the story
+- Missy (AI/NLP) must treat Human DM messages as authoritative system-level inputs, not player inputs
+- The management UI (Clara) must surface Human DM override controls prominently
+- All specs touching AI DM behaviour (Ollama integration, session management, combat adjudication) must include a Human DM override path
+
+**Why:** User request — foundational game design constraint. Captured for team memory.
+
+---
+
+### 2026-04-05T00:27:26Z: Feature spec naming and workflow
+
+**By:** Fortinbra (via Copilot)
+
+**What:** Feature specs are markdown files in `docs/specs/`. Filename format: `{issue-number}-{feature-slug}.md` (e.g., `42-campaign-management.md`). The thin GitHub issue is the work ticket; the markdown file is the detailed spec.
+
+Specs are approved by The Doctor before implementation. Danny reads the Test Scenarios section to write failing tests before implementation begins. GitHub issues are thin work tickets referencing the spec file.
+
+**Why:** User directive — spec-based approach enables TDD-first development and clearer architectural review.
+
+---
+
 ### 2026-04-04T19:41:35Z: User directives — NuGet licensing, library choices, API standards
 
 **By:** Fortinbra (via Copilot)
@@ -58,8 +87,65 @@
 
 **Why:** User request — captured for team memory and copilot-instructions enforcement.
 
+---
+
+## Architectural Decision Records (ADRs)
+
+### 2026-04-04: Approval of Foundation Specs #1 and #2
+
+**Date:** 2026-04-04  
+**Author:** The Doctor  
+**Status:** Approved
+
+**Summary:** Both Spec #1 (Solution Structure) and Spec #2 (GitHub Actions CI/CD) are architecturally approved for implementation.
+
+#### Spec #1: Solution Structure — APPROVED
+
+- ✅ Project naming follows conventions: Core, Shared, Api, Web, Bot, Infrastructure
+- ✅ Layer dependency rules are sound (Core has no deps, Infrastructure references Core only, etc.)
+- ✅ No banned libraries: MinVer, StyleCop, xUnit, bUnit, Moq all approved
+- ✅ Test project structure covers all 5 areas (Api, Web, Bot, Core, Infrastructure)
+- ✅ CQRS directive respected (no MediatR introduced)
+- ✅ Code-behind pattern enforced via placeholder App.razor + App.razor.cs
+- ✅ Mirrors BudgetExperiment proven pattern
+
+**Watch Points:**
+1. `Directory.Build.props` applies `TreatWarningsAsErrors=true` — no warnings permitted
+2. `SA1633` (copyright headers) explicitly disabled in `stylecop.json`
+3. MinVer uses `v*` prefix and `preview` pre-release identifier
+4. `DungeonMaster.Core` truly has zero package references (domain purity gate)
+5. bUnit placeholder test actually compiles and runs
+
+#### Spec #2: GitHub Actions CI/CD — APPROVED
+
+- ✅ Dockerfile base image is `mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled-extra` (hardened, non-root)
+- ✅ Multi-arch builds cover `linux/amd64` AND `linux/arm64` (Pi 5 arm64 requirement)
+- ✅ MinVer is used for versioning (git tag driven)
+- ✅ CI workflow enforces coverage threshold (80% line / 90% branch)
+- ✅ Pi 5 deploy step uses SSH secrets (not hardcoded)
+- ✅ BudgetExperiment patterns followed faithfully
+
+**Watch Points:**
+1. `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false` is set in runtime stage (activates ICU)
+2. `concurrency` groups prevent resource waste on stale builds
+3. `docker buildx imagetools create` correctly merges amd64 + arm64 manifests
+4. NuGet cache key includes both `*.csproj` AND `Directory.Build.props`
+5. Coverage exclusions in `coverlet.runsettings` cover migrations, generated code, and `Program.cs`
+6. Test category exclusions: `E2E`, `Performance`, `ExternalDependency` must be filtered in CI
+7. `dotnet publish` uses `UseAppHost=false` (framework-dependent deployment for chiseled images)
+8. `Dockerfile.prebuilt` entry point is `DungeonMaster.Api.dll` (not `dotnet DungeonMaster.Api.dll`)
+
+**Consequences:**
+- Foundation is architecturally sound and consistent with all project standards
+- Clean architecture enables independent feature development across layers
+- TDD gates enforced from day one (test projects exist before any production code)
+- CI/CD pipeline mirrors proven BudgetExperiment pattern (de-risked)
+- Multi-arch Docker support enables Pi 5 deployment from the start
+
+---
+
 ## Governance
 
 - All meaningful changes require team consensus
-- Document architectural decisions here
+- Document architectural decisions here (ADRs in this section)
 - Keep history focused on work, decisions focused on direction

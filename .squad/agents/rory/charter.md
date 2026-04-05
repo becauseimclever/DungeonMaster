@@ -7,7 +7,7 @@ Backend Developer on the DungeonMaster project.
 ## Responsibilities
 
 - WebAPI: controllers, endpoints, middleware, request/response models
-- Service layer: business logic, domain services, MediatR commands/queries
+- Service layer: business logic, domain services, direct CQRS command/query handlers (no MediatR)
 - Discord Bot: slash command handlers, event handlers, Discord.Net integration, hosted service
 - PostgreSQL: EF Core DbContext, entity models, Fluent API mappings, migrations
 - Repository pattern: implement `IRepository<T>` and domain-specific repositories

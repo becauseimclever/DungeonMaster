@@ -33,3 +33,12 @@
 - **CQRS+REST:** All APIs follow CQRS principles (commands mutate, queries read) + REST conventions.
 - **StyleCop:** Latest beta. SA1633 (copyright headers) disabled.
 
+### 2026-04-04 — Foundation Specs Reviewed and Approved
+
+- Reviewed and approved Spec #1 (Solution Structure) and Spec #2 (GitHub Actions CI/CD).
+- **Spec #1 watch points**: Ensure Core has zero package references (domain purity), validate bUnit placeholder compiles, confirm SA1633 disabled.
+- **Spec #2 watch points**: Verify chiseled image globalization (`DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false`), confirm multi-arch manifest merge works, validate `UseAppHost=false` for framework-dependent deployment, ensure direct assembly execution entry point (`DungeonMaster.Api.dll` not `dotnet ...`).
+- **Pattern**: Both specs mirror BudgetExperiment proven architecture — de-risked foundation.
+- **ADR created**: `.squad/decisions/inbox/the-doctor-spec-approval-adr.md` documents approval and watch points.
+- **Key principle**: Core-has-no-deps rule is non-negotiable — any violation breaks clean architecture.
+
