@@ -109,9 +109,11 @@
 - Tests cover creation, updates, duplicate name prevention
 
 **Spec #5 (Ruleset Management):**
-- Ruleset, Rule, CustomRule entities
-- RulesetService + RulesetController
-- Tests cover ruleset creation, custom rule management
+- ✅ COMPLETE: Ruleset, Rule, CustomRule entities
+- ✅ RulesetService + RulesetController
+- ✅ All 13 tests passing (7 Core + 6 API)
+- Priority-based custom rules, DM-only write access
+- Duplicate name validation with DomainException
 
 **Spec #6 (Item Catalog):**
 - Item base class, Weapon/Armor/Spell specializations
@@ -120,4 +122,5 @@
 - Tests cover CRUD operations, type filtering
 
 **Gate:** TDD tests committed by Danny (32 tests total). Implementation in progress to make tests pass.
+
 
