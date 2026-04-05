@@ -28,3 +28,64 @@
 - **CQRS+REST:** All APIs follow CQRS + REST conventions.
 - **StyleCop:** Latest beta. SA1633 disabled.
 
+### 2026-04-04 — CI/CD Infrastructure (Spec #2)
+
+- Successfully delivered all CI/CD workflows following BudgetExperiment patterns
+- **Files created for spec #2:**
+  - `.github/workflows/ci.yml` — PR and main branch CI with coverage enforcement
+  - `.github/workflows/docker-build-publish.yml` — Multi-arch Docker build and Pi 5 deploy
+  - `.github/workflows/release.yml` — Automated changelog and GitHub Releases
+  - `Dockerfile` — Multi-stage build from source for local verification
+  - `Dockerfile.prebuilt` — Single-stage using GHA publish artifact (used in CI)
+  - `.dockerignore` — Excludes build artifacts, tests, docs from Docker context
+  - `cliff.toml` — git-cliff conventional-commits changelog configuration
+  - `coverlet.runsettings` — Coverage exclusions for generated code and migrations
+  - `.editorconfig` — Code style enforcement (SA1633 disabled per project standards)
+  - `docker-compose.pi.yml` — Pi 5 production compose with Postgres and API
+  - `docs/DEPLOY-QUICKSTART.md` — Complete Pi 5 deployment guide
+
+- **BudgetExperiment patterns used:**
+  - All workflows adapted from BudgetExperiment reference repository
+  - Runtime image: `mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled-extra` (distroless, non-root, ICU support)
+  - Multi-arch builds via matrix strategy: `linux/amd64` on `ubuntu-latest`, `linux/arm64` on `ubuntu-24.04-arm`
+  - Build-by-digest pattern with final multi-arch manifest merge
+  - Coverage threshold: 80% line / 90% branch enforced via `irongut/CodeCoverageSummary@v1.3.0`
+  - Sticky PR coverage comments via `marocchino/sticky-pull-request-comment@v2`
+  - Test results published to Checks tab via `dorny/test-reporter@v1`
+
+- **GitHub Actions versions used:**
+  - `actions/checkout@v4`
+  - `actions/setup-dotnet@v4`
+  - `actions/cache@v4`
+  - `actions/upload-artifact@v4`
+  - `actions/download-artifact@v4`
+  - `docker/setup-buildx-action@v3`
+  - `docker/login-action@v3`
+  - `docker/metadata-action@v5`
+  - `docker/build-push-action@v6`
+  - `danielpalme/ReportGenerator-GitHub-Action@5`
+  - `irongut/CodeCoverageSummary@v1.3.0`
+  - `marocchino/sticky-pull-request-comment@v2`
+  - `dorny/test-reporter@v1`
+  - `orhun/git-cliff-action@v4`
+  - `softprops/action-gh-release@v2`
+  - `appleboy/ssh-action@v1`
+
+- **Adaptations from BudgetExperiment:**
+  - Image name: `ghcr.io/${{ github.repository_owner }}/dungeonmaster` (lowercase, dynamic)
+  - Entry point: `DungeonMaster.Api.dll` (not BudgetExperiment.Api.dll)
+  - Added `OLLAMA_BASE_URL` and `DISCORD_BOT_TOKEN` to docker-compose.pi.yml
+  - Added `extra_hosts` to enable host.docker.internal access for Ollama on host PC
+  - Coverage exclusions adapted for DungeonMaster namespaces (migrations, generated code, Program.cs)
+  - Excluded test filter: `Category!=E2E&Category!=ExternalDependency&Category!=Performance`
+
+- **No merge conflicts:** Rory's solution structure files (Directory.Build.props, stylecop.json, src/, tests/) and my CI/CD files (workflows, Dockerfiles, root configs) are completely separate.
+
+- **Danny verification checklist for first CI run:**
+  1. Open a test PR and verify CI workflow runs green
+  2. Confirm coverage comment appears on PR
+  3. Verify test results visible in Checks tab
+  4. Push a `v0.1.0-alpha.1` tag and verify multi-arch images appear in GHCR
+  5. Confirm GitHub Release is created with changelog
+  6. Verify Pi 5 deploy step runs (may fail if SSH secrets not configured yet — document clearly)
+
