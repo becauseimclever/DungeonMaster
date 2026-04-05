@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DungeonMaster.Api/DungeonMaster.Api.csproj" />
+    <Project Path="src/DungeonMaster.Bot/DungeonMaster.Bot.csproj" />
+    <Project Path="src/DungeonMaster.Core/DungeonMaster.Core.csproj" />
+    <Project Path="src/DungeonMaster.Infrastructure/DungeonMaster.Infrastructure.csproj" />
+    <Project Path="src/DungeonMaster.Shared/DungeonMaster.Shared.csproj" />
+    <Project Path="src/DungeonMaster.Web/DungeonMaster.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DungeonMaster.Api.Tests/DungeonMaster.Api.Tests.csproj" />
+    <Project Path="tests/DungeonMaster.Bot.Tests/DungeonMaster.Bot.Tests.csproj" />
+    <Project Path="tests/DungeonMaster.Core.Tests/DungeonMaster.Core.Tests.csproj" />
+    <Project Path="tests/DungeonMaster.Infrastructure.Tests/DungeonMaster.Infrastructure.Tests.csproj" />
+    <Project Path="tests/DungeonMaster.Web.Tests/DungeonMaster.Web.Tests.csproj" />
+  </Folder>
+</Solution>
