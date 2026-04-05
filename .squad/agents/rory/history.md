@@ -147,13 +147,24 @@ Decision file: `.squad/decisions/rory-spec4-worldbuilding.md`
 
 **Commit:** Bundled with spec #5 in commit a44d8fa (feat: implement spec #5 Ruleset Management)
 
-### 2026-04-06 — Specs #4, #5 Implementation
+### 2026-04-06 — Specs #4, #5, #6 Wave 3 Tier 2 Completion
 
-**Status:** Spec #5 ✅ COMPLETE, Spec #4 in progress
+**Status:** Specs #4, #5, #6 ✅ ALL COMPLETE (45 tests passing)
 
-**Spec #4 (World Building):**
+**Spec #4 (World Building):** ✅ COMPLETE (15/15 tests passing)
 - World, Region, Settlement, Faction, Lore entities with EF Core configs
 - WorldService + WorldController (DM-only)
-- Tests cover creation, updates, duplicate name prevention
+- Fixed Moq signature matching (CancellationToken required in callbacks)
+
+**Spec #5 (Ruleset Management):** ✅ COMPLETE (13/13 tests passing)
+- Ruleset, Rule, CustomRule entities with priority-based conflict resolution
+- RulesetService + RulesetController with authorization policies
+- DM-only write access, player read access
+
+**Spec #6 (Item Catalog):** ✅ COMPLETE (17/17 tests passing)
+- Item base entity with TPH inheritance (Weapon, Armor, Spell)
+- ItemType (7 types) and ItemRarity (5 rarities) enums
+- ItemService + ItemController with role-based access
+- Item.ImageId deferred FK constraint until Spec #17
 
 

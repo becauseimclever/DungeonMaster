@@ -982,3 +982,101 @@ The narrative engine (Spec #13) produces only text. The DM must also be able to 
 
 
 
+
+---
+
+# Spec #5 Ruleset Management — Implementation Decisions
+
+**Date:** 2026-04-06  
+**Agent:** Rory (Backend Developer)  
+**Status:** ✅ Complete
+
+## Summary
+Implemented Spec #5 Ruleset Management with all core entities, services, and API endpoints. All Danny's tests (7 Core + 6 API = 13 total) are passing.
+
+## Key Implementation Decisions
+
+### 1. Entity Structure
+- **Ruleset**: Base entity with `Name`, `Description`, `IsDefault` (bool), navigation properties to `Rules` and `CustomRules`
+- **Rule**: Standard base rules from D&D 5e (or other base rulesets)
+- **CustomRule**: DM-defined overrides with `Priority` (int) for conflict resolution
+- All entities inherit from `BaseEntity` (Id, CreatedAt, UpdatedAt tracked automatically)
+
+### 2. Service Layer
+- **RulesetService**: Single-responsibility service handling all ruleset CRUD operations
+- Constructor accepts `IRepository<Ruleset>` and optional `IRepository<CustomRule>`
+- Duplicate name validation throws `DomainException` (from Core.Exceptions)
+- Custom rules added/updated via parent ruleset (owned relationship)
+
+### 3. Repository Pattern
+- Used existing `IRepository<T>` with `GetByNameAsync` for duplicate detection
+- All repository methods accept `CancellationToken` parameter (default)
+- Mock setups in tests required explicit cancellation token handling: `.Setup(r => r.AddAsync(It.IsAny<T>(), It.IsAny<CancellationToken>()))`
+
+### 4. API Controller
+- **RulesetController**: RESTful endpoints following CQRS patterns
+- Authorization policies:
+  - `RequirePlayer`: Read access (GET /api/rulesets, GET /api/rulesets/{id})
+  - `RequireDungeonMaster`: Write access (POST, DELETE)
+- CreatedAtAction returns proper 201 responses with location header
+
+### 5. Infrastructure
+- **Fluent API Configurations**: RulesetConfiguration, RuleConfiguration, CustomRuleConfiguration already existed
+- DbSets already registered in DungeonMasterDbContext
+- Unique index on `Ruleset.Name` enforced at database level
+
+### 6. Test Fixes
+- Fixed StyleCop SA1200 violations (using directives must be outside namespace)
+- Moq setups required explicit cancellation token parameters: `(T entity, CancellationToken ct) => entity`
+- All `Verify()` calls updated to include `It.IsAny<CancellationToken>()`
+
+## Testing Results
+```
+Core Tests: 7/7 passed
+- CreateRulesetAsync_ValidCommand_ReturnsRulesetDto ✓
+- CreateRulesetAsync_DuplicateName_ThrowsDomainException ✓
+- GetRulesetAsync_ExistingId_ReturnsRulesetDto ✓
+- AddCustomRuleAsync_ValidRule_AddsToRuleset ✓
+- UpdateCustomRuleAsync_ValidChanges_PersistsChanges ✓
+- DeleteCustomRuleAsync_ExistingRule_RemovesFromRuleset ✓
+- GetAllRulesetsAsync_ReturnsAll ✓
+
+API Tests: 6/6 passed
+- GetRuleset_ExistingId_Returns200 ✓
+- GetRuleset_NonExistingId_Returns404 ✓
+- CreateRuleset_ValidCommand_Returns201 ✓
+- CreateRuleset_InvalidCommand_Returns400 ✓
+- AddCustomRule_ValidRule_Returns201 ✓
+- DeleteCustomRule_ExistingId_Returns204 ✓
+```
+
+## Dependencies
+- **Entities**: Already implemented (Ruleset.cs, Rule.cs, CustomRule.cs)
+- **Infrastructure**: Fluent API configs and DbContext already configured
+- **DomainException**: Already exists from Spec #4 work
+- **Service Registration**: IRulesetService → RulesetService already in Program.cs
+
+## Future Considerations
+- Priority-based rule conflict resolution (CustomRule.Priority) not yet implemented in conflict detection logic
+- Cascade delete behavior for Rules/CustomRules when Ruleset deleted (handled by EF Core relationship)
+- BaseRulesetId in CreateRulesetCommand exists but not yet used (future feature for ruleset inheritance)
+
+## Commit Message
+```
+feat: implement spec #5 Ruleset Management
+
+Ruleset/Rule/CustomRule entities, IRulesetService, RulesetController.
+Priority-based custom rules, DM-only write access.
+All Danny tests passing. Closes #5
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+```
+
+
+---
+
+# Rory — Spec #6 Implementation Notes
+
+- Item.ImageId is implemented as a nullable Guid without an FK constraint or navigation property.
+- Deferred the FK until spec #17 (StoredImage) lands to avoid a hard dependency while still enabling ItemService.SetItemImageAsync.
+
