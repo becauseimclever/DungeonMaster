@@ -1,0 +1,18 @@
+{
+  "assignments": [
+    {
+      "assignment_id": "init-2026-04-05",
+      "universe": "doctor-who",
+      "timestamp": "2026-04-05T00:16:39Z",
+      "requested_by": "Fortinbra",
+      "agents": [
+        { "name": "The Doctor", "role": "Lead / Architect" },
+        { "name": "Rory", "role": "Backend Dev" },
+        { "name": "Clara", "role": "Frontend Dev" },
+        { "name": "Danny", "role": "Tester" },
+        { "name": "Missy", "role": "AI/NLP Engineer" },
+        { "name": "River", "role": "DevOps" }
+      ]
+    }
+  ]
+}

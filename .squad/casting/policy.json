@@ -1,0 +1,7 @@
+{
+  "version": "1.0",
+  "universe": "doctor-who",
+  "capacity": 25,
+  "overflow_strategy": ["diegetic_expansion", "thematic_promotion", "structural_mirroring"],
+  "notes": "Doctor Who — Series 1–13 cast and recurring characters"
+}

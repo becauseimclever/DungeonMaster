@@ -1,0 +1,76 @@
+{
+  "agents": [
+    {
+      "persistent_name": "The Doctor",
+      "universe": "doctor-who",
+      "role": "Lead / Architect",
+      "folder": "the-doctor",
+      "created_at": "2026-04-05T00:16:39Z",
+      "legacy_named": false,
+      "status": "active"
+    },
+    {
+      "persistent_name": "Rory",
+      "universe": "doctor-who",
+      "role": "Backend Dev",
+      "folder": "rory",
+      "created_at": "2026-04-05T00:16:39Z",
+      "legacy_named": false,
+      "status": "active"
+    },
+    {
+      "persistent_name": "Clara",
+      "universe": "doctor-who",
+      "role": "Frontend Dev",
+      "folder": "clara",
+      "created_at": "2026-04-05T00:16:39Z",
+      "legacy_named": false,
+      "status": "active"
+    },
+    {
+      "persistent_name": "Danny",
+      "universe": "doctor-who",
+      "role": "Tester",
+      "folder": "danny",
+      "created_at": "2026-04-05T00:16:39Z",
+      "legacy_named": false,
+      "status": "active"
+    },
+    {
+      "persistent_name": "Missy",
+      "universe": "doctor-who",
+      "role": "AI/NLP Engineer",
+      "folder": "missy",
+      "created_at": "2026-04-05T00:16:39Z",
+      "legacy_named": false,
+      "status": "active"
+    },
+    {
+      "persistent_name": "River",
+      "universe": "doctor-who",
+      "role": "DevOps",
+      "folder": "river",
+      "created_at": "2026-04-05T00:16:39Z",
+      "legacy_named": false,
+      "status": "active"
+    },
+    {
+      "persistent_name": "Scribe",
+      "universe": "exempt",
+      "role": "Session Logger",
+      "folder": "scribe",
+      "created_at": "2026-04-05T00:16:39Z",
+      "legacy_named": false,
+      "status": "active"
+    },
+    {
+      "persistent_name": "Ralph",
+      "universe": "exempt",
+      "role": "Work Monitor",
+      "folder": null,
+      "created_at": "2026-04-05T00:16:39Z",
+      "legacy_named": false,
+      "status": "active"
+    }
+  ]
+}
