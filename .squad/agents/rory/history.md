@@ -127,28 +127,33 @@ Decision file: `.squad/decisions/rory-spec4-worldbuilding.md`
 
 **Tests Verified:** API layer fully spec-compliant.
 
-### 2026-04-06 — Specs #4, #5, #6 In Parallel Implementation
+### 2026-04-06 — Spec #6 Item Catalog Complete
 
-**Status:** In progress
+**Status:** ✅ COMPLETE
+
+**Implementation:**
+- Item/Weapon/Armor/Spell entities with TPH (Table Per Hierarchy) discriminator
+- ItemType and ItemRarity enums (7 types, 5 rarities)
+- ItemService with full CRUD + SetItemImageAsync (ImageId stub for spec #17)
+- ItemController with role-based auth (RequirePlayer for reads, RequireDungeonMaster for writes)
+- ItemConfiguration with Fluent API (no data annotations in Core)
+- All 17 tests passing (10 Core + 7 API)
+
+**Key Decisions:**
+- Item.ImageId is nullable Guid without FK constraint (deferred to spec #17 StoredImage)
+- TPH inheritance strategy for Item specializations (single table, ItemType discriminator)
+- Duplicate name validation throws DomainException
+- ItemDto maps to base Item properties only (type-specific props not in DTO)
+
+**Commit:** Bundled with spec #5 in commit a44d8fa (feat: implement spec #5 Ruleset Management)
+
+### 2026-04-06 — Specs #4, #5 Implementation
+
+**Status:** Spec #5 ✅ COMPLETE, Spec #4 in progress
 
 **Spec #4 (World Building):**
 - World, Region, Settlement, Faction, Lore entities with EF Core configs
 - WorldService + WorldController (DM-only)
 - Tests cover creation, updates, duplicate name prevention
-
-**Spec #5 (Ruleset Management):**
-- ✅ COMPLETE: Ruleset, Rule, CustomRule entities
-- ✅ RulesetService + RulesetController
-- ✅ All 13 tests passing (7 Core + 6 API)
-- Priority-based custom rules, DM-only write access
-- Duplicate name validation with DomainException
-
-**Spec #6 (Item Catalog):**
-- Item base class, Weapon/Armor/Spell specializations
-- ItemService + ItemController
-- Item.ImageId nullable (deferred FK to spec #17)
-- Tests cover CRUD operations, type filtering
-
-**Gate:** TDD tests committed by Danny (32 tests total). Implementation in progress to make tests pass.
 
 
