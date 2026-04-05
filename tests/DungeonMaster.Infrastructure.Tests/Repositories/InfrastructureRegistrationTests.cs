@@ -1,8 +1,10 @@
 using DungeonMaster.Core.Repositories;
 using DungeonMaster.Infrastructure.Data;
 using DungeonMaster.Infrastructure.Extensions;
+
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+
 using Shouldly;
 
 namespace DungeonMaster.Infrastructure.Tests.Repositories;

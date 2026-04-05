@@ -1,9 +1,14 @@
 using DungeonMaster.Core.Entities;
-using DungeonMaster.Core.Interfaces;
 using DungeonMaster.Core.Locations;
 using DungeonMaster.Core.Narrative;
+using DungeonMaster.Core.Repositories;
+using DungeonMaster.Infrastructure.Locations;
+
 using Moq;
+
 using Shouldly;
+
+using Xunit;
 
 namespace DungeonMaster.Infrastructure.Tests.Locations;
 
@@ -26,7 +31,6 @@ public sealed class LocationEngineTests
     private const string SampleFailureReasonNoExit = "There is no exit in that direction.";
 
     // ── Helpers ──────────────────────────────────────────────────────────────
-
     private static LocationNode BuildLocationNode(
         Guid? id = null,
         string? generatedDescription = null,
@@ -61,7 +65,6 @@ public sealed class LocationEngineTests
         };
 
     // ── MoveAsync_ExitExists_UpdatesCampaignLocation ─────────────────────────
-
     [Fact]
     public async Task MoveAsync_ExitExists_UpdatesCampaignLocation()
     {
@@ -69,12 +72,12 @@ public sealed class LocationEngineTests
         var sourceNode = BuildLocationNode(SampleNodeId, SampleGeneratedDescription);
         var targetNode = BuildLocationNode(SampleTargetNodeId, SampleGeneratedDescription);
         var northExit = BuildExit(SampleNodeId, SampleTargetNodeId, Direction.North);
-        
+
         // Wire up navigation properties
         northExit.FromNode = sourceNode;
         northExit.ToNode = targetNode;
         sourceNode.ExitsFrom = new List<LocationExit> { northExit };
-        
+
         var campaignLocation = BuildCampaignLocation(SampleNodeId);
         campaignLocation.CurrentLocationNode = sourceNode;
 
@@ -82,7 +85,7 @@ public sealed class LocationEngineTests
         campaignLocationRepo.Setup(r => r.GetByIdAsync(SampleCampaignId, It.IsAny<CancellationToken>()))
                             .ReturnsAsync(campaignLocation);
         campaignLocationRepo.Setup(r => r.UpdateAsync(It.IsAny<CampaignLocation>(), It.IsAny<CancellationToken>()))
-                            .Returns(Task.CompletedTask);
+                            .ReturnsAsync((CampaignLocation cl, CancellationToken _) => cl);
 
         var locationDiscoveryRepo = new Mock<IRepository<LocationDiscovery>>();
         locationDiscoveryRepo.Setup(r => r.FindAsync(
@@ -115,14 +118,13 @@ public sealed class LocationEngineTests
     }
 
     // ── MoveAsync_ExitNotFound_ReturnsFailure ─────────────────────────────────
-
     [Fact]
     public async Task MoveAsync_ExitNotFound_ReturnsFailure()
     {
         // Arrange — no exit exists in the requested direction
         var sourceNode = BuildLocationNode(SampleNodeId);
         sourceNode.ExitsFrom = new List<LocationExit>(); // No exits
-        
+
         var campaignLocation = BuildCampaignLocation(SampleNodeId);
         campaignLocation.CurrentLocationNode = sourceNode;
 
@@ -152,14 +154,13 @@ public sealed class LocationEngineTests
     }
 
     // ── GetDescriptionAsync_UnvisitedRoom_CallsOllamaForDescription ───────────
-
     [Fact]
     public async Task GetDescriptionAsync_UnvisitedRoom_CallsOllamaForDescription()
     {
         // Arrange — node has no GeneratedDescription and has not been edited by Human DM
         var node = BuildLocationNode(SampleNodeId, generatedDescription: null, descriptionEditedByHumanDm: false);
         node.ExitsFrom = new List<LocationExit>();
-        
+
         var campaignLocation = BuildCampaignLocation(SampleNodeId);
         campaignLocation.CurrentLocationNode = node;
 
@@ -195,14 +196,13 @@ public sealed class LocationEngineTests
     }
 
     // ── GetDescriptionAsync_PreviouslyVisited_ReturnsCachedDescription ────────
-
     [Fact]
     public async Task GetDescriptionAsync_PreviouslyVisited_ReturnsCachedDescription()
     {
         // Arrange — node already has a GeneratedDescription (previously visited)
         var node = BuildLocationNode(SampleNodeId, generatedDescription: SampleGeneratedDescription);
         node.ExitsFrom = new List<LocationExit>();
-        
+
         var campaignLocation = BuildCampaignLocation(SampleNodeId);
         campaignLocation.CurrentLocationNode = node;
 
@@ -237,14 +237,13 @@ public sealed class LocationEngineTests
     }
 
     // ── GetDescriptionAsync_CachedDescription_DoesNotCallOllama ──────────────
-
     [Fact]
     public async Task GetDescriptionAsync_CachedDescription_DoesNotCallOllama()
     {
         // Arrange — node has a GeneratedDescription; Ollama must NOT be called again
         var node = BuildLocationNode(SampleNodeId, generatedDescription: SampleGeneratedDescription);
         node.ExitsFrom = new List<LocationExit>();
-        
+
         var campaignLocation = BuildCampaignLocation(SampleNodeId);
         campaignLocation.CurrentLocationNode = node;
 
@@ -281,7 +280,6 @@ public sealed class LocationEngineTests
     }
 
     // ── DiscoverLocation_NewLocation_CreatesLocationDiscoveryRecord ───────────
-
     [Fact]
     public async Task DiscoverLocation_NewLocation_CreatesLocationDiscoveryRecord()
     {
@@ -289,12 +287,12 @@ public sealed class LocationEngineTests
         var sourceNode = BuildLocationNode(SampleNodeId);
         var targetNode = BuildLocationNode(SampleTargetNodeId);
         var northExit = BuildExit(SampleNodeId, SampleTargetNodeId, Direction.North);
-        
+
         // Wire up navigation properties
         northExit.FromNode = sourceNode;
         northExit.ToNode = targetNode;
         sourceNode.ExitsFrom = new List<LocationExit> { northExit };
-        
+
         var campaignLocation = BuildCampaignLocation(SampleNodeId);
         campaignLocation.CurrentLocationNode = sourceNode;
 
@@ -302,7 +300,7 @@ public sealed class LocationEngineTests
         campaignLocationRepo.Setup(r => r.GetByIdAsync(SampleCampaignId, It.IsAny<CancellationToken>()))
                             .ReturnsAsync(campaignLocation);
         campaignLocationRepo.Setup(r => r.UpdateAsync(It.IsAny<CampaignLocation>(), It.IsAny<CancellationToken>()))
-                            .Returns(Task.CompletedTask);
+                            .ReturnsAsync((CampaignLocation cl, CancellationToken _) => cl);
 
         var locationDiscoveryRepo = new Mock<IRepository<LocationDiscovery>>();
         locationDiscoveryRepo.Setup(r => r.FindAsync(
@@ -338,7 +336,6 @@ public sealed class LocationEngineTests
     }
 
     // ── DiscoverLocation_AlreadyDiscovered_DoesNotCreateDuplicate ────────────
-
     [Fact]
     public async Task DiscoverLocation_AlreadyDiscovered_DoesNotCreateDuplicate()
     {
@@ -346,15 +343,15 @@ public sealed class LocationEngineTests
         var sourceNode = BuildLocationNode(SampleNodeId);
         var targetNode = BuildLocationNode(SampleTargetNodeId);
         var northExit = BuildExit(SampleNodeId, SampleTargetNodeId, Direction.North);
-        
+
         // Wire up navigation properties
         northExit.FromNode = sourceNode;
         northExit.ToNode = targetNode;
         sourceNode.ExitsFrom = new List<LocationExit> { northExit };
-        
+
         var campaignLocation = BuildCampaignLocation(SampleNodeId);
         campaignLocation.CurrentLocationNode = sourceNode;
-        
+
         var existingDiscovery = new LocationDiscovery
         {
             CampaignId = SampleCampaignId,
@@ -366,7 +363,7 @@ public sealed class LocationEngineTests
         campaignLocationRepo.Setup(r => r.GetByIdAsync(SampleCampaignId, It.IsAny<CancellationToken>()))
                             .ReturnsAsync(campaignLocation);
         campaignLocationRepo.Setup(r => r.UpdateAsync(It.IsAny<CampaignLocation>(), It.IsAny<CancellationToken>()))
-                            .Returns(Task.CompletedTask);
+                            .ReturnsAsync((CampaignLocation cl, CancellationToken _) => cl);
 
         var locationDiscoveryRepo = new Mock<IRepository<LocationDiscovery>>();
         locationDiscoveryRepo.Setup(r => r.FindAsync(

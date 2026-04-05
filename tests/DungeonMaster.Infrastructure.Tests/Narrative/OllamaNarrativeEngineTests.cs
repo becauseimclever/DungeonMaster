@@ -6,8 +6,10 @@ using DungeonMaster.Core.Entities;
 using DungeonMaster.Core.Narrative;
 using DungeonMaster.Core.Repositories;
 using DungeonMaster.Infrastructure.Ollama;
+
 using Moq;
 using Moq.Protected;
+
 using Shouldly;
 
 namespace DungeonMaster.Infrastructure.Tests.Narrative;
