@@ -4,9 +4,11 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
+using DungeonMaster.Core.AiConfig;
 using DungeonMaster.Core.Entities;
 using DungeonMaster.Core.Narrative;
 using DungeonMaster.Core.Repositories;
+using Microsoft.Extensions.Configuration;
 
 namespace DungeonMaster.Infrastructure.Ollama;
 
@@ -15,20 +17,28 @@ public sealed class OllamaNarrativeEngine : INarrativeEngine
 {
     private readonly HttpClient _httpClient;
     private readonly INarrativeLogRepository _narrativeLogRepository;
+    private readonly IOllamaModelRegistry _modelRegistry;
+    private readonly IConfiguration _configuration;
     private readonly bool _autopilotEnabled;
     private readonly string _systemPrompt;
 
     /// <summary>Initializes a new instance of the <see cref="OllamaNarrativeEngine"/> class.</summary>
     /// <param name="httpClient">HTTP client configured with Ollama base URL.</param>
     /// <param name="narrativeLogRepository">Repository for narrative logs.</param>
+    /// <param name="modelRegistry">Registry for Ollama model configuration.</param>
+    /// <param name="configuration">Configuration for fallback model.</param>
     /// <param name="autopilotEnabled">Whether autopilot mode is enabled (skips human review).</param>
     public OllamaNarrativeEngine(
         HttpClient httpClient,
         INarrativeLogRepository narrativeLogRepository,
+        IOllamaModelRegistry modelRegistry,
+        IConfiguration configuration,
         bool autopilotEnabled = false)
     {
         _httpClient = httpClient;
         _narrativeLogRepository = narrativeLogRepository;
+        _modelRegistry = modelRegistry;
+        _configuration = configuration;
         _autopilotEnabled = autopilotEnabled;
         _systemPrompt = LoadSystemPrompt();
     }
@@ -76,9 +86,17 @@ public sealed class OllamaNarrativeEngine : INarrativeEngine
     {
         try
         {
+            var activeConfig = await _modelRegistry.GetActiveConfigurationAsync(
+                OllamaModelCapability.Narrative,
+                ct);
+
+            var modelName = activeConfig?.ModelName
+                ?? _configuration["OLLAMA_MODEL"]
+                ?? "llama3";
+
             var requestBody = new OllamaGenerateRequest
             {
-                Model = "llama3",
+                Model = modelName,
                 Prompt = $"{_systemPrompt}\n\n{prompt}",
                 Stream = false,
             };

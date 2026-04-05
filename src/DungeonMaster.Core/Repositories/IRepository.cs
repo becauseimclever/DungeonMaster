@@ -53,4 +53,12 @@ public interface IRepository<T>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The first entity matching the predicate, or <c>null</c> if none match.</returns>
     Task<T?> FindAsync(System.Linq.Expressions.Expression<Func<T, bool>> predicate, CancellationToken cancellationToken = default);
+
+    /// <summary>Gets an entity matching the specified predicate.</summary>
+    /// <param name="predicate">The filter predicate.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The first entity matching the predicate, or <c>null</c> if none match.</returns>
+    Task<T?> GetByConditionAsync(
+        System.Linq.Expressions.Expression<Func<T, bool>> predicate,
+        CancellationToken cancellationToken = default);
 }

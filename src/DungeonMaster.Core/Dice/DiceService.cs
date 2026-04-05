@@ -84,6 +84,30 @@ public sealed class DiceService : IDiceService
         CancellationToken cancellationToken = default) =>
         RollAsync(new DiceExpression(2, DieType.D20, 0, RollMode.Disadvantage), rolledBy, campaignId, cancellationToken);
 
+    /// <inheritdoc />
+    public Task<DiceRollResult> ParseAndRollAsync(
+        string expression,
+        Guid rolledBy,
+        Guid campaignId,
+        CancellationToken cancellationToken = default)
+    {
+        var parseResult = ParseExpression(expression);
+        if (!parseResult.IsOk)
+        {
+            throw new DiceExpressionParseException($"Cannot parse expression: '{expression}'.");
+        }
+
+        var roll = RollInternal(parseResult.Value, rolledBy.ToString(), campaignId);
+        var result = new DiceRollResult(
+            roll.Expression,
+            roll.IndividualResults,
+            roll.Total,
+            roll.EffectiveTotal,
+            roll.RolledAtUtc);
+
+        return Task.FromResult(result);
+    }
+
     private static DiceRoll RollInternal(DiceExpression expression, string rolledBy, Guid campaignId)
     {
         var results = RollResults(expression);

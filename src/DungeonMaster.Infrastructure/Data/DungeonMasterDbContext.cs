@@ -1,3 +1,4 @@
+using DungeonMaster.Core.AiConfig;
 using DungeonMaster.Core.Entities;
 using DungeonMaster.Core.Locations;
 using DungeonMaster.Infrastructure.Configurations;
@@ -63,6 +64,9 @@ public class DungeonMasterDbContext : DbContext
     /// <summary>Gets the location discoveries DbSet.</summary>
     public DbSet<LocationDiscovery> LocationDiscoveries => Set<LocationDiscovery>();
 
+    /// <summary>Gets the AI model configurations DbSet.</summary>
+    public DbSet<AiModelConfiguration> AiModelConfigurations => Set<AiModelConfiguration>();
+
     /// <inheritdoc/>
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
@@ -103,5 +107,6 @@ public class DungeonMasterDbContext : DbContext
         modelBuilder.ApplyConfiguration(new LocationExitConfiguration());
         modelBuilder.ApplyConfiguration(new CampaignLocationConfiguration());
         modelBuilder.ApplyConfiguration(new LocationDiscoveryConfiguration());
+        modelBuilder.ApplyConfiguration(new AiModelConfigurationConfiguration());
     }
 }

@@ -1,6 +1,10 @@
+using DungeonMaster.Core.Actions;
+using DungeonMaster.Core.AiConfig;
 using DungeonMaster.Core.Locations;
 using DungeonMaster.Core.Narrative;
 using DungeonMaster.Core.Repositories;
+using DungeonMaster.Infrastructure.Actions;
+using DungeonMaster.Infrastructure.AiConfig;
 using DungeonMaster.Infrastructure.Data;
 using DungeonMaster.Infrastructure.Locations;
 using DungeonMaster.Infrastructure.Ollama;
@@ -30,6 +34,21 @@ public static class ServiceCollectionExtensions
         services.AddScoped(typeof(IRepository<>), typeof(EfRepository<>));
         services.AddScoped<INarrativeLogRepository, NarrativeLogRepository>();
         services.AddScoped<ILocationEngine, LocationEngine>();
+        services.AddScoped<IOllamaModelRegistry, OllamaModelRegistry>();
+
+        services.AddScoped<IAiActionDispatcher, AiActionDispatcher>();
+        services.AddScoped<IAiActionHandler<GiveItemAction>, GiveItemActionHandler>();
+        services.AddScoped<IAiActionHandler<RollDiceAction>, RollDiceActionHandler>();
+        services.AddScoped<IAiActionHandler<TriggerEncounterAction>, TriggerEncounterActionHandler>();
+        services.AddScoped<IAiActionHandler<AwardExperienceAction>, AwardExperienceActionHandler>();
+        services.AddScoped<IAiActionHandler<CreateNarrativeFlagAction>, CreateNarrativeFlagActionHandler>();
+
+        var ollamaBaseUrl = configuration["OLLAMA_BASE_URL"] ?? "http://localhost:11434";
+        services.AddHttpClient("ollama", client =>
+        {
+            client.BaseAddress = new Uri(ollamaBaseUrl);
+            client.Timeout = TimeSpan.FromMinutes(5);
+        });
 
         return services;
     }

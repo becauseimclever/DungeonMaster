@@ -1,11 +1,10 @@
+using DungeonMaster.Core.Entities;
+
 namespace DungeonMaster.Core.AiConfig;
 
 /// <summary>Represents the active model configuration.</summary>
-public sealed class AiModelConfiguration
+public sealed class AiModelConfiguration : BaseEntity
 {
-    /// <summary>Gets or sets the configuration identifier.</summary>
-    public Guid Id { get; set; }
-
     /// <summary>Gets or sets the capability.</summary>
     public OllamaModelCapability Capability { get; set; }
 

@@ -78,4 +78,10 @@ public class EfRepository<T> : IRepository<T>
     /// <inheritdoc/>
     public async Task<T?> FindAsync(System.Linq.Expressions.Expression<Func<T, bool>> predicate, CancellationToken cancellationToken = default)
         => await _context.Set<T>().FirstOrDefaultAsync(predicate, cancellationToken);
+
+    /// <inheritdoc/>
+    public async Task<T?> GetByConditionAsync(
+        System.Linq.Expressions.Expression<Func<T, bool>> predicate,
+        CancellationToken cancellationToken = default)
+        => await _context.Set<T>().FirstOrDefaultAsync(predicate, cancellationToken);
 }

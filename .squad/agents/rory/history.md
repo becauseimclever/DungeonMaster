@@ -8,6 +8,28 @@
 
 ## Learnings
 
+### 2026-04-08 — Spec #18 Ollama Model Config (Retry 2)
+
+**Status:** ✅ Complete  
+
+**What was done:**
+- Added `GetByConditionAsync` to `IRepository<T>` and EF implementation for registry lookups
+- Updated `OllamaModelRegistry` to use the new repository method
+- Extended image-capable heuristic to include `sdxl`
+- Logged fallback chain decision (DB → `OLLAMA_MODEL` → `"llama3"`)
+
+### 2026-04-07 — Spec #15 AI Action System (Retry 2)
+
+**Status:** ✅ Complete (core actions + infrastructure handlers/dispatcher)
+
+**What was done:**
+- Verified Core action contracts/records and Infrastructure handlers align with Spec #15 tests
+- Dispatcher resolves typed handlers via `IServiceProvider` + reflection
+- RollDice handler marks results as requiring approval when autopilot is disabled
+
+**Test Results:**
+- AI action test run attempted; overall Core test build fails due to unrelated missing Campaign types
+
 ### 2026-04-06 — Spec #4 World Building Test Fixes and Verification
 
 **Status:** ✅ Complete (all 15 tests passing)

@@ -11,6 +11,7 @@ public sealed record InstalledOllamaModel(
     public bool IsImageCapable =>
         Name.Contains("llava", StringComparison.OrdinalIgnoreCase)
         || Name.Contains("bakllava", StringComparison.OrdinalIgnoreCase)
+        || Name.Contains("sdxl", StringComparison.OrdinalIgnoreCase)
         || Name.Contains("stable-diffusion", StringComparison.OrdinalIgnoreCase)
         || Name.Contains("flux", StringComparison.OrdinalIgnoreCase)
         || Name.Contains("vision", StringComparison.OrdinalIgnoreCase);
