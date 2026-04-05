@@ -1,5 +1,7 @@
+using DungeonMaster.Core.Narrative;
 using DungeonMaster.Core.Repositories;
 using DungeonMaster.Infrastructure.Data;
+using DungeonMaster.Infrastructure.Ollama;
 using DungeonMaster.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -24,6 +26,7 @@ public static class ServiceCollectionExtensions
 
         services.AddDbContext<DungeonMasterDbContext>(opts => opts.UseNpgsql(connectionString));
         services.AddScoped(typeof(IRepository<>), typeof(EfRepository<>));
+        services.AddScoped<INarrativeLogRepository, NarrativeLogRepository>();
 
         return services;
     }

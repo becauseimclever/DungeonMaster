@@ -20,6 +20,9 @@ public class DungeonMasterDbContext : DbContext
     /// <summary>Gets the character races DbSet.</summary>
     public DbSet<CharacterRace> CharacterRaces => Set<CharacterRace>();
 
+    /// <summary>Gets the narrative logs DbSet.</summary>
+    public DbSet<NarrativeLog> NarrativeLogs => Set<NarrativeLog>();
+
     /// <inheritdoc/>
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
@@ -46,5 +49,6 @@ public class DungeonMasterDbContext : DbContext
         base.OnModelCreating(modelBuilder);
         modelBuilder.ApplyConfiguration(new CharacterClassConfiguration());
         modelBuilder.ApplyConfiguration(new CharacterRaceConfiguration());
+        modelBuilder.ApplyConfiguration(new NarrativeLogConfiguration());
     }
 }
