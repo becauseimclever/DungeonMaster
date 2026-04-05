@@ -47,6 +47,27 @@ public class EfRepository<T> : IRepository<T>
     }
 
     /// <inheritdoc/>
+    public async Task<T?> GetByChannelAsync(
+        ulong guildId,
+        ulong channelId,
+        CancellationToken cancellationToken = default)
+    {
+        var entityType = typeof(T);
+        var guildProperty = entityType.GetProperty("GuildId");
+        var channelProperty = entityType.GetProperty("ChannelId");
+        if (guildProperty is null || channelProperty is null)
+        {
+            throw new NotSupportedException($"GetByChannelAsync is not supported for {entityType.Name}.");
+        }
+
+        return await _context.Set<T>()
+            .FirstOrDefaultAsync(
+                entity => EF.Property<ulong>(entity, "GuildId") == guildId
+                    && EF.Property<ulong>(entity, "ChannelId") == channelId,
+                cancellationToken);
+    }
+
+    /// <inheritdoc/>
     public async Task<T> AddAsync(T entity, CancellationToken cancellationToken = default)
     {
         await _context.Set<T>().AddAsync(entity, cancellationToken);

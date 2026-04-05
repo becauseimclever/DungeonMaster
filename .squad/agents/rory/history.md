@@ -8,6 +8,18 @@
 
 ## Learnings
 
+### 2026-04-08 — Spec #7 Campaign Init
+
+**Status:** ✅ Complete (Core + API wired)
+
+**What was done:**
+- Added Campaign/CampaignPlayer entities and CampaignStatus enum
+- Implemented CampaignService + API CampaignController with DM-only writes
+- Configured EF Core mappings with ulong→long conversions for Discord IDs
+- Registered campaign DbSets and service DI
+
+Decision file: `.squad/decisions/inbox/rory-spec7-retry.md`
+
 ### 2026-04-08 — Spec #18 Ollama Model Config (Retry 2)
 
 **Status:** ✅ Complete  

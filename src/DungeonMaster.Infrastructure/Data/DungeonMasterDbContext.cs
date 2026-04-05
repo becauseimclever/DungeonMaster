@@ -64,6 +64,12 @@ public class DungeonMasterDbContext : DbContext
     /// <summary>Gets the location discoveries DbSet.</summary>
     public DbSet<LocationDiscovery> LocationDiscoveries => Set<LocationDiscovery>();
 
+    /// <summary>Gets the campaigns DbSet.</summary>
+    public DbSet<Campaign> Campaigns => Set<Campaign>();
+
+    /// <summary>Gets the campaign players DbSet.</summary>
+    public DbSet<CampaignPlayer> CampaignPlayers => Set<CampaignPlayer>();
+
     /// <summary>Gets the AI model configurations DbSet.</summary>
     public DbSet<AiModelConfiguration> AiModelConfigurations => Set<AiModelConfiguration>();
 
@@ -107,6 +113,8 @@ public class DungeonMasterDbContext : DbContext
         modelBuilder.ApplyConfiguration(new LocationExitConfiguration());
         modelBuilder.ApplyConfiguration(new CampaignLocationConfiguration());
         modelBuilder.ApplyConfiguration(new LocationDiscoveryConfiguration());
+        modelBuilder.ApplyConfiguration(new CampaignConfiguration());
+        modelBuilder.ApplyConfiguration(new CampaignPlayerConfiguration());
         modelBuilder.ApplyConfiguration(new AiModelConfigurationConfiguration());
     }
 }

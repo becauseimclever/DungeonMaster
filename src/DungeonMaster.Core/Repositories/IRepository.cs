@@ -30,6 +30,16 @@ public interface IRepository<T>
     /// <returns>A read-only list of entities matching the type.</returns>
     Task<IReadOnlyList<T>> GetByTypeAsync(string type, CancellationToken cancellationToken = default);
 
+    /// <summary>Gets an entity by Discord guild and channel identifiers.</summary>
+    /// <param name="guildId">Discord guild identifier.</param>
+    /// <param name="channelId">Discord channel identifier.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The entity, or <c>null</c> if not found.</returns>
+    Task<T?> GetByChannelAsync(
+        ulong guildId,
+        ulong channelId,
+        CancellationToken cancellationToken = default);
+
     /// <summary>Adds a new entity and persists it.</summary>
     /// <param name="entity">The entity to add.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
