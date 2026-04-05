@@ -4,7 +4,7 @@
 |---|---|
 | **Feature** | World Building — Configure the World for the AI Dungeon Master |
 | **Issue** | [#4](https://github.com/becauseimclever/DungeonMaster/issues/4) |
-| **Status** | Draft |
+| **Status** | Approved |
 | **Author** | Fortinbra |
 | **Date** | 2025-01-21 |
 

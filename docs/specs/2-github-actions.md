@@ -4,7 +4,7 @@
 |---|---|
 | **Feature** | GitHub Actions CI/CD |
 | **Issue** | [#2](https://github.com/becauseimclever/DungeonMaster/issues/2) |
-| **Status** | Draft |
+| **Status** | Done |
 | **Author** | Fortinbra |
 | **Date** | 2026-04-04 |
 

@@ -4,7 +4,7 @@
 |---|---|
 | **Feature** | Player Enrollment |
 | **Issue** | [#8](https://github.com/becauseimclever/DungeonMaster/issues/8) |
-| **Status** | Draft |
+| **Status** | Approved |
 | **Author** | Fortinbra |
 | **Date** | 2026-04-05 |
 

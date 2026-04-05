@@ -4,7 +4,7 @@
 |---|---|
 | **Feature** | Solution Structure |
 | **Issue** | [#1](https://github.com/becauseimclever/DungeonMaster/issues/1) |
-| **Status** | Draft |
+| **Status** | Done |
 | **Author** | Fortinbra |
 | **Date** | 2026-04-04 |
 

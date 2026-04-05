@@ -4,7 +4,7 @@
 |---|---|
 | **Feature** | Ruleset Management — D&D Rulesets and Custom Rules |
 | **Issue** | [#5](https://github.com/becauseimclever/DungeonMaster/issues/5) |
-| **Status** | Draft |
+| **Status** | Approved |
 | **Author** | Fortinbra |
 | **Date** | 2025-01-21 |
 

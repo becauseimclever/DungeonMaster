@@ -4,7 +4,7 @@
 |---|---|
 | **Feature** | Character Sheet Setup |
 | **Issue** | [#9](https://github.com/becauseimclever/DungeonMaster/issues/9) |
-| **Status** | Needs Revision |
+| **Status** | Approved |
 | **Author** | Fortinbra |
 | **Date** | 2026-04-05 |
 

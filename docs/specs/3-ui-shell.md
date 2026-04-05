@@ -4,7 +4,7 @@
 |---|---|
 | **Feature** | UI Shell — Navigation, Title Bar, Themes, Panels |
 | **Issue** | [#3](https://github.com/becauseimclever/DungeonMaster/issues/3) |
-| **Status** | Draft |
+| **Status** | Approved |
 | **Author** | Fortinbra |
 | **Date** | 2025-01-21 |
 

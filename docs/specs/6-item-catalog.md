@@ -4,7 +4,7 @@
 |---|---|
 | **Feature** | Item Catalog — Custom Items, Spells, Weapons, and Armor |
 | **Issue** | [#6](https://github.com/becauseimclever/DungeonMaster/issues/6) |
-| **Status** | Draft |
+| **Status** | Approved |
 | **Author** | Fortinbra |
 | **Date** | 2025-01-21 |
 

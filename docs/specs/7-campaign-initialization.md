@@ -4,7 +4,7 @@
 |---|---|
 | **Feature** | Campaign Initialization |
 | **Issue** | [#7](https://github.com/becauseimclever/DungeonMaster/issues/7) |
-| **Status** | Draft |
+| **Status** | Approved |
 | **Author** | Fortinbra |
 | **Date** | 2026-04-05 |
 

@@ -138,6 +138,73 @@
 
 **River (DevOps):** CI pipelines are live. Verify coverage enforcement works (80% line / 90% branch). Monitor PR builds for any infrastructure issues. Pi 5 deployment is downstream (Wave 3+). Current focus: watch for multi-arch Docker builds and chiseled image performance.
 
+### 2026-04-05 — Spec Review Pass: Wave 2 Specs Approved (6/7), Spec #9 Requires Revision
+
+**Checkpoint:** Reviewed all 9 feature specs for architectural soundness, cross-spec consistency, and alignment with team decisions. 2 specs implemented (#1, #2), 6 specs approved for implementation (#3-#8), 1 spec requires revision (#9).
+
+**Specs #1 and #2 — IMPLEMENTED ✓**
+- Spec #1 (Solution Structure): Verified implementation matches spec. All 11 projects build clean, all 5 test projects pass. Core has zero dependencies (domain purity verified). Closed GitHub issue #1 with commit references (c6a61bb, 6c24eb4, 870c00a).
+- Spec #2 (GitHub Actions CI/CD): Verified implementation matches spec. CI/CD workflows exist, multi-arch Docker support (amd64 + arm64) configured correctly. Closed GitHub issue #2 with commit reference (f8f074e).
+
+**Specs #3-#8 — APPROVED FOR IMPLEMENTATION ✓**
+- Spec #3 (UI Shell): ✓ Theme system (VS Code dark+/light+), CSS custom properties contract, code-behind pattern, no third-party CSS. Foundation for all UI specs. Agent: Clara (UI/CSS), Rory (API). Dependencies: None.
+- Spec #4 (World Building): ✓ PlayerCharacter entity cross-referenced by specs #8 and #9, IsAvailable flag pattern, singleton World entity, markdown fields for Ollama context (future). Agent: Rory (domain/API), Clara (UI). Dependencies: None.
+- Spec #5 (Ruleset Management): ✓ Base rulesets read-only, HouseRules singleton, rule text verbatim for Ollama (future). Agent: Rory (domain/API), Clara (UI). Dependencies: None.
+- Spec #6 (Item Catalog): ✓ IsAvailable flag, TPH pattern, rarity enum. Watch: Danny must test markdown XSS with `DisableHtml()`. Agent: Rory (domain/TPH/API), Clara (UI). Dependencies: None.
+- Spec #7 (Campaign Initialization): ✓ World FK, CustomRuleset FK, unique partial index for one active campaign per channel, mutable DiscordChannelId. Watch: Danny must test Postgres partial index syntax. Agent: Rory (domain/migrations/API/Discord), Clara (UI). Dependencies: #4 (World), #5 (CustomRuleset).
+- Spec #8 (Player Enrollment): ✓ Campaign FK, PlayerCharacter FK, 4-6 player constraint, Discord button interaction security, unique constraint. Watch: Danny must test button interaction security. Agent: Rory (domain/API/Discord buttons), Clara (UI). Dependencies: #4 (PlayerCharacter), #7 (Campaign).
+
+### 2026-04-05 — Spec Review Pass: All 9 Specs Approved
+
+**Checkpoint:** Reviewed all 9 feature specs for architectural soundness, cross-spec consistency, and alignment with team decisions. 2 specs implemented (#1, #2), 7 specs approved for implementation (#3-#9).
+
+**Specs #1 and #2 — IMPLEMENTED ✓**
+- Spec #1 (Solution Structure): Verified implementation matches spec. All 11 projects build clean, all 5 test projects pass. Core has zero dependencies (domain purity verified). Closed GitHub issue #1 with commit references (c6a61bb, 6c24eb4, 870c00a).
+- Spec #2 (GitHub Actions CI/CD): Verified implementation matches spec. CI/CD workflows exist, multi-arch Docker support (amd64 + arm64) configured correctly. Closed GitHub issue #2 with commit reference (f8f074e).
+
+**Specs #3-#9 — APPROVED FOR IMPLEMENTATION ✓**
+- Spec #3 (UI Shell): ✓ Theme system (VS Code dark+/light+), CSS custom properties contract, code-behind pattern, no third-party CSS. Foundation for all UI specs. Agent: Clara (UI/CSS), Rory (API). Dependencies: None.
+- Spec #4 (World Building): ✓ PlayerCharacter entity cross-referenced by specs #8 and #9, IsAvailable flag pattern, singleton World entity, markdown fields for Ollama context (future). Agent: Rory (domain/API), Clara (UI). Dependencies: None.
+- Spec #5 (Ruleset Management): ✓ Base rulesets read-only, HouseRules singleton, rule text verbatim for Ollama (future). Agent: Rory (domain/API), Clara (UI). Dependencies: None.
+- Spec #6 (Item Catalog): ✓ IsAvailable flag, TPH pattern, rarity enum. Watch: Danny must test markdown XSS with `DisableHtml()`. Agent: Rory (domain/TPH/API), Clara (UI). Dependencies: None.
+- Spec #7 (Campaign Initialization): ✓ World FK, CustomRuleset FK, unique partial index for one active campaign per channel, mutable DiscordChannelId. Watch: Danny must test Postgres partial index syntax. Agent: Rory (domain/migrations/API/Discord), Clara (UI). Dependencies: #4 (World), #5 (CustomRuleset).
+- Spec #8 (Player Enrollment): ✓ Campaign FK, PlayerCharacter FK, 4-6 player constraint, Discord button interaction security, unique constraint. Watch: Danny must test button interaction security. Agent: Rory (domain/API/Discord buttons), Clara (UI). Dependencies: #4 (PlayerCharacter), #7 (Campaign).
+- Spec #9 (Character Sheet Setup): ✓ Spec correctly revised to use constrained character options (commit 5ec044b). CharacterClassId/CharacterRaceId are uuid FKs (not free-text). CharacterClasses and CharacterRaces reference tables defined with IsAvailable flag. Discord SelectMenuComponent flow documented (3-step due to Discord platform limitation). Seed data migration specified. Watch: Danny must test Discord SelectMenu population and IsAvailable gating. Agent: Rory (CharacterClass/Race entities, CharacterSheet with FKs, API, Discord SelectMenu), Clara (UI). Dependencies: #4 (PlayerCharacter), #8 (CampaignPlayer).
+
+- ✓ PlayerCharacter entity consistent across specs #4, #8, #9
+- ✓ IsAvailable flag pattern consistent across specs #4, #6, #9 (when revised)
+- ✓ Human DM override directive correctly understood — applies to future AI narrative specs, not current DM-authored content specs
+- ✓ Theme system consistent across spec #3, decisions.md, and implementation (commit bf69b46)
+
+**Cross-Spec Dependency Order:**
+- **Tier 1 (no dependencies):** Specs #3 (UI Shell), #4 (World Building), #5 (Ruleset Management), #6 (Item Catalog) — can be implemented in parallel
+- **Tier 2:** Spec #7 (Campaign Initialization) — depends on #4 (World), #5 (CustomRuleset)
+- **Tier 3:** Spec #8 (Player Enrollment) — depends on #4 (PlayerCharacter), #7 (Campaign)
+- **Tier 4:** Spec #9 (Character Sheet Setup) — depends on #4 (PlayerCharacter), #8 (CampaignPlayer) — **BLOCKED pending revision**
+
+**Implementation Ready:**
+- All specs #3-#9 approved and ready for Danny's TDD kickoff ceremony
+- Implementation order: Tier 1 (parallel, but #3 first if Clara needs UI shell) → Tier 2 → Tier 3 → Tier 4
+
+
+**ADR created:** `.squad/decisions/inbox/the-doctor-spec-review-adr.md` documents all review findings, cross-spec dependencies, implementation order, and watch points.
+
+**GitHub actions:**
+- Closed issue #1 (Solution Structure) — implemented and verified
+- Closed issue #2 (GitHub Actions CI/CD) — implemented and verified
+- Commented on issues #3-#9 with approval and implementation readiness notes
+
+
+**Spec file updates:**
+- Specs #1 and #2: Status field updated from "Approved" to "Done"
+- Specs #3-#9: Status field updated from "Draft" to "Approved"
+
+
+**Wave 3 Next Steps:**
+1. **Danny's TDD kickoff:** Write failing tests for specs #3-#9 from Test Scenarios section
+2. **Rory/Clara implementation:** Implement to pass tests (Tier 1 → Tier 2 → Tier 3 → Tier 4)
+3. **River monitors CI:** Ensure coverage stays above 80% line / 90% branch
+
 ### 2025-01-21 — Spec #9 Revised: Constrained Character Options Architecture
 
 - Revised spec #9 (Character Sheet Setup) to use constrained selection lists for class and race instead of free-text fields.
