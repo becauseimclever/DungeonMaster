@@ -1,5 +1,5 @@
-using DungeonMaster.Core.Entities;
 using DungeonMaster.Core.Enemies;
+using DungeonMaster.Core.Entities;
 using DungeonMaster.Core.Repositories;
 using DungeonMaster.Core.Tests.Helpers;
 using Moq;

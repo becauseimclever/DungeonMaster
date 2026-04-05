@@ -77,6 +77,24 @@ public class DungeonMasterDbContext : DbContext
     /// <summary>Gets the stored images DbSet.</summary>
     public DbSet<StoredImage> StoredImages => Set<StoredImage>();
 
+    /// <summary>Gets the enemies DbSet.</summary>
+    public DbSet<Enemy> Enemies => Set<Enemy>();
+
+    /// <summary>Gets the enemy abilities DbSet.</summary>
+    public DbSet<EnemyAbility> EnemyAbilities => Set<EnemyAbility>();
+
+    /// <summary>Gets the loot tables DbSet.</summary>
+    public DbSet<LootTable> LootTables => Set<LootTable>();
+
+    /// <summary>Gets the loot entries DbSet.</summary>
+    public DbSet<LootEntry> LootEntries => Set<LootEntry>();
+
+    /// <summary>Gets the encounters DbSet.</summary>
+    public DbSet<Encounter> Encounters => Set<Encounter>();
+
+    /// <summary>Gets the encounter enemies DbSet.</summary>
+    public DbSet<EncounterEnemy> EncounterEnemies => Set<EncounterEnemy>();
+
     /// <inheritdoc/>
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
@@ -121,5 +139,11 @@ public class DungeonMasterDbContext : DbContext
         modelBuilder.ApplyConfiguration(new CampaignPlayerConfiguration());
         modelBuilder.ApplyConfiguration(new AiModelConfigurationConfiguration());
         modelBuilder.ApplyConfiguration(new StoredImageConfiguration());
+        modelBuilder.ApplyConfiguration(new EnemyConfiguration());
+        modelBuilder.ApplyConfiguration(new EnemyAbilityConfiguration());
+        modelBuilder.ApplyConfiguration(new LootTableConfiguration());
+        modelBuilder.ApplyConfiguration(new LootEntryConfiguration());
+        modelBuilder.ApplyConfiguration(new EncounterConfiguration());
+        modelBuilder.ApplyConfiguration(new EncounterEnemyConfiguration());
     }
 }

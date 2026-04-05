@@ -8,6 +8,18 @@
 
 ## Learnings
 
+### 2026-04-10 — Spec #19 Enemy System
+
+**Status:** ✅ Complete (Core + Infrastructure + API wired)
+
+**What was done:**
+- Added Enemy/Encounter entities with CombatStats owned value object and loot tables
+- Implemented EnemyService + EncounterService with dice-based loot rolls
+- Added EnemyController + EncounterController endpoints and registered services
+
+**Test Results:**
+- Enemy/Encounter Core + API tests passing
+
 ### 2026-04-09 — Spec #17 Image Management
 
 **Status:** ✅ Complete (Core + Infrastructure + API wired)

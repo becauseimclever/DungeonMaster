@@ -33,8 +33,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Remove="Enemies\EnemyControllerTests.cs" />
-    <Compile Remove="Encounters\EncounterControllerTests.cs" />
     <Compile Remove="PlayerEnrollment\PlayerEnrollmentControllerTests.cs" />
   </ItemGroup>
 

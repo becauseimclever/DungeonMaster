@@ -1,5 +1,7 @@
 using DungeonMaster.Api.Extensions;
 using DungeonMaster.Core.Campaigns;
+using DungeonMaster.Core.Encounters;
+using DungeonMaster.Core.Enemies;
 using DungeonMaster.Core.Items;
 using DungeonMaster.Core.Rulesets;
 using DungeonMaster.Core.WorldBuilding;
@@ -11,6 +13,8 @@ builder.Services.AddAppAuthentication(builder.Configuration);
 builder.Services.AddAppAuthorization();
 builder.Services.AddControllers();
 builder.Services.AddScoped<ICampaignService, CampaignService>();
+builder.Services.AddScoped<IEnemyService, EnemyService>();
+builder.Services.AddScoped<IEncounterService, EncounterService>();
 builder.Services.AddScoped<IItemService, ItemService>();
 builder.Services.AddScoped<IRulesetService, RulesetService>();
 builder.Services.AddScoped<IWorldService, WorldService>();
