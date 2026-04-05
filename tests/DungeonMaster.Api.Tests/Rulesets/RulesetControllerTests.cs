@@ -26,7 +26,7 @@ public class RulesetControllerTests
         {
             Id = rulesetId,
             Name = "Hardcore Campaign",
-            Description = "Difficult ruleset"
+            Description = "Difficult ruleset",
         };
 
         _rulesetService.Setup(s => s.GetRulesetAsync(rulesetId))
@@ -65,14 +65,14 @@ public class RulesetControllerTests
         var command = new CreateRulesetCommand
         {
             Name = "Hardcore Campaign",
-            Description = "Difficult ruleset"
+            Description = "Difficult ruleset",
         };
 
         var rulesetDto = new RulesetDto
         {
             Id = Guid.NewGuid(),
             Name = command.Name,
-            Description = command.Description
+            Description = command.Description,
         };
 
         _rulesetService.Setup(s => s.CreateRulesetAsync(command))
@@ -96,7 +96,7 @@ public class RulesetControllerTests
         var command = new CreateRulesetCommand
         {
             Name = string.Empty,
-            Description = "Invalid ruleset"
+            Description = "Invalid ruleset",
         };
 
         _controller.ModelState.AddModelError("Name", "Name is required");
@@ -117,7 +117,7 @@ public class RulesetControllerTests
         {
             RulesetId = rulesetId,
             Name = "Critical Fumbles",
-            Description = "Rolling a 1 causes weapon damage to self"
+            Description = "Rolling a 1 causes weapon damage to self",
         };
 
         var ruleDto = new CustomRuleDto
@@ -125,7 +125,7 @@ public class RulesetControllerTests
             Id = Guid.NewGuid(),
             RulesetId = rulesetId,
             Name = command.Name,
-            Description = command.Description
+            Description = command.Description,
         };
 
         _rulesetService.Setup(s => s.AddCustomRuleAsync(command))

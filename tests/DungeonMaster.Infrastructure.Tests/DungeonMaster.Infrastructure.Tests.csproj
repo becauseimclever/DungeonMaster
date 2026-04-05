@@ -29,7 +29,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Remove="AiConfig\OllamaModelRegistryTests.cs" />
     <Compile Remove="Images\ImageServiceTests.cs" />
     <Compile Remove="Locations\LocationEngineTests.cs" />
     <Compile Remove="Narrative\OllamaNarrativeEngineTests.cs" />

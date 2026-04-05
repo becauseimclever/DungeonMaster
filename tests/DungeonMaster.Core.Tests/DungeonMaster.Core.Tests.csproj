@@ -26,9 +26,5 @@
     <ProjectReference Include="..\..\src\DungeonMaster.Core\DungeonMaster.Core.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Compile Remove="Campaigns\CampaignServiceTests.cs" />
-  </ItemGroup>
-
 </Project>
 

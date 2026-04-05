@@ -163,3 +163,15 @@ Specs #7–9 touch Ollama integration and AI DM behavior. The Human DM has final
   - Core filter: `dotnet test tests\DungeonMaster.Core.Tests\ --filter "FullyQualifiedName~Locations"` (no matching tests; warning only).
   - Infrastructure filter: `dotnet test tests\DungeonMaster.Infrastructure.Tests\ --filter "FullyQualifiedName~Locations"` (7/7 passing).
 - Issue #14 closed with confirmation comment.
+
+### 2026-04-07 — Specs #7 and #18 Verification & Cleanup
+
+- Removed test exclusions for Campaigns and OllamaConfig and resolved API test StyleCop blockers.
+- Fixed OllamaController docs + split request record to satisfy SA1611/SA1402/SA1028.
+- Adjusted OllamaConfig test namespaces to match filter, and updated Moq setups for IRepository return types.
+- Test results:
+  - Core Campaigns: 8/8 passing
+  - API Campaigns: 6/6 passing
+  - Core OllamaConfig: 12/12 passing
+  - Infrastructure OllamaConfig: 6/6 passing
+- Issues #7 and #18 closed with confirmation comments.

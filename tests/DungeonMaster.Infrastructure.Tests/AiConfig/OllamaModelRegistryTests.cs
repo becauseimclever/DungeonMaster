@@ -1,9 +1,10 @@
 using DungeonMaster.Core.AiConfig;
+using DungeonMaster.Core.Repositories;
 using DungeonMaster.Infrastructure.AiConfig;
 using Moq;
 using Shouldly;
 
-namespace DungeonMaster.Infrastructure.Tests.AiConfig;
+namespace DungeonMaster.Infrastructure.Tests.OllamaConfig;
 
 public class OllamaModelRegistryTests
 {
@@ -54,12 +55,14 @@ public class OllamaModelRegistryTests
             .ReturnsAsync((AiModelConfiguration?)null);
 
         _mockRepository
-            .Setup(x => x.AddAsync(It.Is<AiModelConfiguration>(cfg =>
-                cfg.Capability == capability &&
-                cfg.ModelName == modelName &&
-                cfg.IsActive &&
-                cfg.ConfiguredBy == configuredBy), It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
+            .Setup(x => x.AddAsync(
+                It.Is<AiModelConfiguration>(cfg =>
+                    cfg.Capability == capability &&
+                    cfg.ModelName == modelName &&
+                    cfg.IsActive &&
+                    cfg.ConfiguredBy == configuredBy),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync((AiModelConfiguration cfg, CancellationToken _) => cfg);
 
         await _registry.SetActiveModelAsync(capability, modelName, configuredBy, CancellationToken.None);
 
@@ -77,7 +80,7 @@ public class OllamaModelRegistryTests
             ModelName = "llava:7b",
             IsActive = true,
             ConfiguredAt = DateTime.UtcNow.AddDays(-1),
-            ConfiguredBy = "dm-user-123"
+            ConfiguredBy = "dm-user-123",
         };
 
         _mockRepository
@@ -86,11 +89,11 @@ public class OllamaModelRegistryTests
 
         _mockRepository
             .Setup(x => x.UpdateAsync(It.Is<AiModelConfiguration>(cfg => !cfg.IsActive), It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
+            .ReturnsAsync((AiModelConfiguration cfg, CancellationToken _) => cfg);
 
         _mockRepository
             .Setup(x => x.AddAsync(It.IsAny<AiModelConfiguration>(), It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
+            .ReturnsAsync((AiModelConfiguration cfg, CancellationToken _) => cfg);
 
         await _registry.SetActiveModelAsync(capability, "llava:latest", "dm-user-456", CancellationToken.None);
 
@@ -107,7 +110,7 @@ public class OllamaModelRegistryTests
             ModelName = "llama3:latest",
             IsActive = true,
             ConfiguredAt = DateTime.UtcNow,
-            ConfiguredBy = "dm-user-123"
+            ConfiguredBy = "dm-user-123",
         };
 
         _mockRepository

@@ -17,6 +17,7 @@ public sealed class OllamaController : ControllerBase
     public OllamaController(IOllamaModelRegistry modelRegistry) => _modelRegistry = modelRegistry;
 
     /// <summary>Gets installed Ollama models.</summary>
+    /// <param name="ct">Cancellation token.</param>
     /// <returns>List of installed models.</returns>
     [HttpGet("models")]
     public async Task<IActionResult> GetModels(CancellationToken ct)
@@ -40,7 +41,7 @@ public sealed class OllamaController : ControllerBase
     public async Task<IActionResult> GetActiveModel(OllamaModelCapability capability, CancellationToken ct)
     {
         var config = await _modelRegistry.GetActiveConfigurationAsync(capability, ct);
-        
+
         if (config == null)
         {
             return NotFound(new { message = $"No active model configured for {capability}" });
@@ -62,7 +63,7 @@ public sealed class OllamaController : ControllerBase
         }
 
         var userId = User.Identity?.Name ?? "unknown";
-        
+
         await _modelRegistry.SetActiveModelAsync(
             request.Capability,
             request.ModelName,
@@ -72,8 +73,3 @@ public sealed class OllamaController : ControllerBase
         return NoContent();
     }
 }
-
-/// <summary>Request for setting active model.</summary>
-/// <param name="ModelName">The model name.</param>
-/// <param name="Capability">The capability.</param>
-public sealed record SetActiveModelRequest(string ModelName, OllamaModelCapability Capability);

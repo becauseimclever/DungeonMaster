@@ -1,7 +1,7 @@
 using DungeonMaster.Core.AiConfig;
 using Shouldly;
 
-namespace DungeonMaster.Core.Tests.AiConfig;
+namespace DungeonMaster.Core.Tests.OllamaConfig;
 
 public class InstalledOllamaModelTests
 {

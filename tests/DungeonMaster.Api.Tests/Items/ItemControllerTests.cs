@@ -26,7 +26,7 @@ public class ItemControllerTests
         {
             Id = itemId,
             Name = "Flame Tongue Longsword",
-            Description = "A magical sword"
+            Description = "A magical sword",
         };
 
         _itemService.Setup(s => s.GetItemAsync(itemId))
@@ -66,7 +66,7 @@ public class ItemControllerTests
         var items = new List<ItemDto>
         {
             new ItemDto { Id = Guid.NewGuid(), Name = "Longsword", ItemType = itemType },
-            new ItemDto { Id = Guid.NewGuid(), Name = "Dagger", ItemType = itemType }
+            new ItemDto { Id = Guid.NewGuid(), Name = "Dagger", ItemType = itemType },
         };
 
         _itemService.Setup(s => s.GetItemsByTypeAsync(itemType))
@@ -89,14 +89,14 @@ public class ItemControllerTests
         var command = new CreateItemCommand
         {
             Name = "Flame Tongue Longsword",
-            Description = "A magical sword"
+            Description = "A magical sword",
         };
 
         var itemDto = new ItemDto
         {
             Id = Guid.NewGuid(),
             Name = command.Name,
-            Description = command.Description
+            Description = command.Description,
         };
 
         _itemService.Setup(s => s.CreateItemAsync(command))
@@ -120,7 +120,7 @@ public class ItemControllerTests
         var command = new CreateItemCommand
         {
             Name = string.Empty,
-            Description = "Invalid item"
+            Description = "Invalid item",
         };
 
         _controller.ModelState.AddModelError("Name", "Name is required");
@@ -140,14 +140,14 @@ public class ItemControllerTests
         var command = new UpdateItemCommand
         {
             Id = itemId,
-            Description = "Updated description"
+            Description = "Updated description",
         };
 
         var itemDto = new ItemDto
         {
             Id = itemId,
             Name = "Flame Tongue Longsword",
-            Description = command.Description
+            Description = command.Description,
         };
 
         _itemService.Setup(s => s.UpdateItemAsync(command))
