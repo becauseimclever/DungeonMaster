@@ -65,3 +65,27 @@
 - **ADR created**: `.squad/decisions/inbox/the-doctor-specs-3-6-adr.md` documents architectural decisions across all 4 specs (custom CSS, code-behind, CQRS, repository pattern, TPH, markdown, `IsAvailable`, unsaved changes).
 - **Status**: All four specs are **Draft**. Pending approval before Danny writes tests.
 
+### 2026-04-05 — Discord-Facing Campaign & Player Features Spec Authored (Draft)
+
+- Authored three feature specs for Discord bot campaign management: #7 (Campaign Initialization), #8 (Player Enrollment), #9 (Character Sheet Setup).
+- **Spec #7 (Campaign Initialization)**: Discord slash commands (`/campaign start`, `/campaign status`, `/campaign start-session`, `/campaign pause`, `/campaign end`) create and manage campaigns bound to Discord channels. Campaign entity with mutable `DiscordChannelId` (management UI can override channel binding without losing state). Unique constraint: only one active campaign per channel (partial index in Postgres). Status enum: Draft → Active ↔ Paused → Completed (Completed is terminal).
+- **Spec #8 (Player Enrollment)**: DM invites 4–6 players via `/campaign invite @user1 @user2...`. Players accept/decline via Discord button interactions. `CampaignPlayer` join entity links Discord users to `PlayerCharacter` entities (from spec #4). Enrollment status: Invited → Accepted/Declined/Removed. Bot validates button interactions (only invited user can accept their own invite). DM-only commands enforce "Dungeon Master" Discord role check in command handler.
+- **Spec #9 (Character Sheet Setup)**: Players create character sheets via `/character create` multi-step Discord modal flow (step 1: name/race/class/level/backstory, step 2: ability scores). `CharacterSheet` entity with `AbilityScores` value object (EF Core owned entity → 6 columns with `AbilityScores_` prefix). Ability modifier calculation: `(score - 10) / 2` (floor division). Management UI has full character editor + real-time HP tracker (PATCH /hp endpoint). Character sheet data fed to Ollama for AI narrative personalization (future spec).
+- **Key architectural decisions documented in ADR**:
+  1. **Discord modal multi-step pattern**: Two-step modal flow for character creation (Discord's 5-field-per-modal limit).
+  2. **`AbilityScores` as EF Core owned entity**: Value object pattern keeps ability scores cohesive, modifier calculations in domain.
+  3. **Campaign-channel binding as mutable field**: `DiscordChannelId` can be updated via management UI (not immutable/event-sourced).
+  4. **Bot command authorization**: Discord role check in Bot command handler BEFORE calling Core (authorization is entry-point concern, not domain concern).
+  5. **One active campaign per channel**: Enforced via Postgres unique partial index + domain validation (Draft/Paused/Completed campaigns can coexist).
+- **Cross-spec dependency chain**: Spec #7 depends on #4 (World FK), #5 (Ruleset FK). Spec #8 depends on #7 (Campaign FK), #4 (PlayerCharacter FK). Spec #9 depends on #8 (CampaignPlayer enrollment), #4 (PlayerCharacter FK).
+- **Bot thin pattern reinforced**: All Discord slash commands in `DungeonMaster.Bot` delegate immediately to Core command/query handlers. Discord-specific logic (role checks, embed formatting, button interactions) stays in Bot layer. Domain logic (campaign state transitions, player enrollment invariants, character sheet validation) lives in Core.
+- **Watch points for approval**:
+  - Ensure Discord modal step 1 → step 2 transition timeout is reasonable (recommend 5 minutes).
+  - Confirm EF Core owned entity configuration for `AbilityScores` uses `OwnsOne` with column prefix (no separate table).
+  - Validate Postgres unique partial index syntax (`WHERE Status = 'Active'`) works correctly in migration.
+  - Ensure ability score modifier calculation unit tests cover edge cases (scores 1, 7, 10, 11, 20, 30).
+  - Confirm bot button interactions validate user identity (only invited user can accept their own invite — security test).
+  - Verify "Dungeon Master" Discord role check is FIRST validation step in all DM-only commands (fail fast).
+- **ADR created**: `.squad/decisions/inbox/the-doctor-specs-7-9-adr.md` documents all 5 architectural decisions with rationale, consequences, alternatives considered, and implementation notes.
+- **Status**: All three specs are **Draft**. Pending approval before Danny writes tests.
+
