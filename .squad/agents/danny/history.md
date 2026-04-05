@@ -111,3 +111,46 @@ Specs #7–9 touch Ollama integration and AI DM behavior. The Human DM has final
 
 **Total Tests This Wave:** ~220+ (estimates: 12 + 54 + 8 + 32 TDD + specs #4-#6 impls)
 
+### 2026-04-05 — Spec #7 TDD Kickoff: Campaign Initialization
+
+**Status:** ✅ TDD Complete — 14 failing tests committed, ready for implementation
+
+**Tests Created:**
+- **Core.Tests:** CampaignServiceTests.cs (8 tests)
+  - InitializeCampaignAsync happy path with valid World/Ruleset
+  - DomainException on duplicate channel (uniqueness constraint)
+  - DomainException on invalid WorldId / RulesetId
+  - GetCampaignByChannelAsync returns campaign or null
+  - SetAutopilotAsync toggles AutopilotEnabled flag
+  - PauseCampaignAsync sets IsActive=false
+- **Api.Tests:** CampaignControllerTests.cs (6 tests)
+  - POST /api/campaigns returns 201 Created
+  - POST with duplicate channel returns 409 Conflict
+  - GET /api/campaigns/{id} returns 200 or 404
+  - SetAutopilot returns 204 (DM role) or 403 (Player role)
+
+**Entities Anticipated:**
+- `Campaign` (BaseEntity + ChannelId, GuildId, Name, IsActive, AutopilotEnabled, WorldId, RulesetId)
+- `CampaignPlayer` (for Spec #8 — not tested yet)
+
+**Service Layer:**
+- `ICampaignService` interface with InitializeCampaignAsync, GetCampaignAsync, GetCampaignByChannelAsync, SetAutopilotAsync, PauseCampaignAsync
+- `InitializeCampaignCommand` record
+- `CampaignDto` record with PlayerCount field
+
+**Key Design Decisions:**
+- **AutopilotEnabled defaults to false** — human DM authority preserved
+- **Channel uniqueness** enforced: only one active campaign per Discord channel
+- **IRepository<Campaign>** needs custom query: `GetByChannelAsync(ulong guildId, ulong channelId, CancellationToken ct)`
+- **DomainException** thrown for business rule violations (duplicate channel, invalid FKs)
+
+**Decision Document:** `.squad/decisions/danny-spec7-tdd.md`
+
+**Coverage:** 14 tests cover initialization flow, channel uniqueness, autopilot flag, and basic CRUD. Status transition complexity (Draft→Active, Paused, Completed) deferred to future TDD wave.
+
+**Next Steps:**
+- Rory implements Campaign/CampaignPlayer entities, CampaignService, CampaignController
+- Danny verifies all 14 tests pass
+- Clara implements Blazor UI (separate TDD wave)
+- Rory implements Bot slash commands (separate TDD wave)
+
