@@ -51,6 +51,20 @@
 
 ---
 
+### 2026-04-05T01:03:55Z: UI themes — dark and light
+
+**By:** Fortinbra (via Copilot)
+
+**What:** The UI must ship with two themes:
+1. **Dark (default)** — inspired by VS Code's dark theme. Color palette: dark editor background (#1e1e1e), sidebar (#252526, #2d2d30), blue accent (#007acc), white text (#d4d4d4), muted text (#858585), border (#3e3e42).
+2. **Light** — a light counterpart theme (not default).
+
+Dark theme applied on initial load. Users switch via theme dropdown in title bar.
+
+**Why:** User request — foundational UI constraint. Clara implements both themes as CSS custom property overrides (.theme-dark and .theme-light on <body>).
+
+---
+
 ### 2026-04-05T00:27:26Z: Feature spec naming and workflow
 
 **By:** Fortinbra (via Copilot)
@@ -141,6 +155,53 @@ Specs are approved by The Doctor before implementation. Danny reads the Test Sce
 - TDD gates enforced from day one (test projects exist before any production code)
 - CI/CD pipeline mirrors proven BudgetExperiment pattern (de-risked)
 - Multi-arch Docker support enables Pi 5 deployment from the start
+
+---
+
+### 2026-04-05: ADR — Specs #3–6 — UI Foundation and Content Management Architecture
+
+**Date:** 2026-04-05  
+**Author:** The Doctor  
+**Status:** Draft — pending approval with specs
+
+**Summary:** Four foundational feature specs (#3–6) establish the management UI and content authoring capabilities for DungeonMaster. Architectural patterns are documented here.
+
+**Specs covered:**
+- #3: UI Shell — Navigation, Title Bar, Themes, Panels
+- #4: World Building — Configure the World for the AI Dungeon Master
+- #5: Ruleset Management — D&D Rulesets and Custom Rules
+- #6: Item Catalog — Custom Items, Spells, Weapons, and Armor
+
+**Key Architectural Decisions:**
+
+1. **Custom CSS Framework** — Zero third-party UI libraries. All styling via CSS custom properties (CSS variables). Themes define contract set of variables.
+
+2. **Blazor Code-Behind Pattern** — Mandatory `.razor` + `.razor.cs` separation. No C# logic in `.razor` files. Danny gates all PRs for violations.
+
+3. **CQRS Without MediatR** — Direct handler invocation. Commands mutate, queries read. No mixing. No MediatR unless full pipelines/notifications utilized.
+
+4. **Repository Pattern** — All data access interfaces in Core, EF Core implementations in Infrastructure. Core remains dependency-free.
+
+5. **Data Model Patterns:**
+   - Singleton entities (World, HouseRules) — single-row tables, no DELETE, GET initializes if missing
+   - Many-to-many relationships use explicit join tables with metadata
+   - Item catalog uses EF Core TPH (single table, discriminator column) for weapons/armor/spells/misc
+
+6. **Markdown Everywhere** — All rich-text fields use markdown syntax. UI provides textarea + preview. Ollama receives markdown verbatim. Markdig parser (MIT) for rendering. XSS tests mandatory.
+
+7. **IsAvailable Flag** — All manageable content has boolean `IsAvailable`. Missy only sees `IsAvailable=true` content. DM can disable without deleting.
+
+8. **Unsaved Changes Warning** — Client-side only via `window.onbeforeunload`. No server-side dirty tracking.
+
+**Cross-Spec Dependencies:**
+- Spec #3 provides foundation (shell, nav, themes)
+- Specs #4, #5, #6 depend on #3 structure, parallelizable otherwise
+- Shared UI patterns: list/detail pages, search/filter, markdown preview, rarity badges
+
+**Risks & Mitigations:**
+- **CSS maintenance:** Strict custom property contract prevents drift; escape hatch is CSS-in-JS if needed
+- **TPH nullable sprawl:** Limit item types to 4; escape hatch to TPT if column count exceeds ~30
+- **Markdown XSS:** Markdig with `DisableHtml()` option; Danny includes XSS injection tests
 
 ---
 
