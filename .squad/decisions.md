@@ -471,3 +471,82 @@ All passed architectural review with no blocking issues.
 7. Spec #9: Discord SelectMenu population from CharacterClasses/CharacterRaces; IsAvailable gating tested
 
 **Next phase:** Danny's TDD kickoff for specs #3–#9, Rory/Clara implementation to pass tests.
+
+---
+
+## the-doctor-auth-db-adr.md
+
+# ADR: Authentication Provider, API Auth Strategy, and EF Core Repository Pattern
+
+**Date:** 2026-04-06  
+**Author:** The Doctor  
+**Status:** Accepted  
+**Context:** Specs #11 (EF Core Infrastructure) and #12 (OIDC/Authentik Auth)
+
+### 1. Authentik as OIDC Provider (self-hosted)
+
+**Decision:** Authentik is the identity provider for all user authentication. Runs as a Docker service alongside the application on the Pi 5.
+
+**Rationale:** Self-hosted (no SaaS dependency), OIDC-compliant (discovery document eliminates hardcoded endpoints), supports group-to-role mapping via Property Mappings (`roles` JWT claim array), actively maintained with official Docker Compose support. Specified by Fortinbra.
+
+**Consequences:** River adds Authentik services to `docker-compose.pi.yml`. All authority URLs and client credentials are environment variables — never in source.
+
+---
+
+### 2. JWT Bearer for API Authentication (not cookie-based)
+
+**Decision:** The API authenticates exclusively via JWT Bearer tokens. Cookie-based auth is not used.
+
+**Rationale:** REST APIs are stateless; JWT Bearer works natively with Blazor WASM, Discord bots, and future clients. OIDC discovery auto-configures JWKS validation. Clock skew: 5 minutes. Audience + issuer + lifetime all enforced.
+
+**Consequences:** `Microsoft.AspNetCore.Authentication.JwtBearer` added to `DungeonMaster.Api`. `AddAppAuthentication` maps `roles` claim to `ClaimTypes.Role`. `AUTHENTIK_AUDIENCE` and `AUTHENTIK_AUTHORITY` from environment only.
+
+---
+
+### 3. OIDC + Blazor WASM Authentication (redirect flow)
+
+**Decision:** Blazor WASM uses `Microsoft.AspNetCore.Components.WebAssembly.Authentication` for OIDC sign-in (standard redirect-based flow → Authentik → auth code → token exchange → tokens in browser session storage).
+
+**Rationale:** Microsoft-supported library, ships with .NET 10 Blazor WASM. Handles silent token renewal, logout, and `AuthenticationStateProvider` integration automatically. No custom token storage needed.
+
+**Consequences:** `LoginDisplay` component + four authentication callback pages required. Theme dropdown in app shell MUST NOT be wrapped in `AuthorizeView` — always accessible.
+
+---
+
+### 4. No Authentication on Discord Bot
+
+**Decision:** `DungeonMaster.Bot` does NOT use OIDC or JWT. Discord.Net handles bot authentication via Discord bot token.
+
+**Rationale:** Discord bots authenticate to Discord gateway with a static bot token — standard Discord.Net pattern. Bot authorization uses Discord role checks in command handlers (established ADR from specs #7/#8), not OIDC claims.
+
+**Consequences:** Bot token stored as `DISCORD_TOKEN` env var. Core services remain authorization-agnostic.
+
+---
+
+### 5. Authentik Role Claim Path: `roles` Array
+
+**Decision:** Roles are extracted from the `roles` claim in the JWT (Authentik group names as JSON array). ASP.NET Core maps to multiple `ClaimTypes.Role` values.
+
+**Rationale:** Authentik default group claim path. Array claim → multiple `ClaimTypes.Role` is standard JWT behavior when `RoleClaimType` is set correctly. No custom claim transformation middleware needed.
+
+**Consequences:** `JwtBearerOptions.TokenValidationParameters.RoleClaimType = "roles"` set in `AddAppAuthentication`. Role constants in `DungeonMaster.Shared.AppRoles`: `dungeon-master`, `player`, `admin`.
+
+---
+
+### 6. EF Core Repository Pattern — Core Interfaces, Infrastructure Implementations
+
+**Decision:** All repository interfaces in `DungeonMaster.Core` (zero EF Core references). Concrete implementations in `DungeonMaster.Infrastructure` using `DungeonMasterDbContext`.
+
+**Rationale:** Keeps Core as a pure domain layer. Enables unit testing of handlers with Moq without a database. Consistent with established pattern (ADR `the-doctor-specs-3-6-adr.md`). `EfRepository<T>` is thin; entity-specific repositories override only what they need. Entity configs in `IEntityTypeConfiguration<T>` classes (one per entity). No data annotations on domain entities.
+
+**Consequences:** `DungeonMaster.Core` csproj must never reference EF Core — enforced at PR review. Fluent API configuration only. `Id` is always `Guid` with `ValueGeneratedOnAdd()` and `gen_random_uuid()` DB default.
+
+---
+
+### 7. Migrations: Startup in Development, Manual in Production
+
+**Decision:** `MigrateAsync()` called at startup in `Development`. In `Production` (Pi 5), migrations applied manually via `dotnet ef database update` before deploying.
+
+**Rationale:** Auto-migration in dev eliminates friction. Auto-migration in production risks table locks, partial failure with no rollback, and unannounced downtime. Production deploys are low-frequency; manual control is safe and appropriate. CI should output pending migration list to PR description.
+
+**Consequences:** `Program.cs` gates `MigrateAsync()` with `if (app.Environment.IsDevelopment())`. Comment block documents production strategy. River documents `dotnet ef database update` in the Pi 5 deployment runbook.
