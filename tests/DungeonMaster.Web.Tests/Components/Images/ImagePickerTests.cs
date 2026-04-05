@@ -9,7 +9,7 @@ public class ImagePickerTests : TestContext
     [Fact]
     public void ImagePicker_WhenNoImageSet_ShowsPlaceholderSilhouette()
     {
-        var cut = RenderComponent<ImagePicker>(parameters => parameters
+        var cut = Render<ImagePicker>(parameters => parameters
             .Add(p => p.ImageId, null));
 
         var placeholder = cut.Find(".image-placeholder");
@@ -22,19 +22,20 @@ public class ImagePickerTests : TestContext
     {
         var imageId = Guid.NewGuid();
 
-        var cut = RenderComponent<ImagePicker>(parameters => parameters
+        var cut = Render<ImagePicker>(parameters => parameters
             .Add(p => p.ImageId, imageId));
 
         var imagePreview = cut.Find("img.image-preview");
 
         imagePreview.ShouldNotBeNull();
-        imagePreview.GetAttribute("src").ShouldContain(imageId.ToString());
+        imagePreview.GetAttribute("src").ShouldNotBeNull();
+        imagePreview.GetAttribute("src")!.ShouldContain(imageId.ToString());
     }
 
     [Fact]
     public void ImagePicker_WhenShowGenerateButtonTrue_RendersGenerateButton()
     {
-        var cut = RenderComponent<ImagePicker>(parameters => parameters
+        var cut = Render<ImagePicker>(parameters => parameters
             .Add(p => p.ShowGenerateButton, true));
 
         var generateButton = cut.Find("button.generate-button");
@@ -46,7 +47,7 @@ public class ImagePickerTests : TestContext
     [Fact]
     public void ImagePicker_WhenShowGenerateButtonFalse_DoesNotRenderGenerateButton()
     {
-        var cut = RenderComponent<ImagePicker>(parameters => parameters
+        var cut = Render<ImagePicker>(parameters => parameters
             .Add(p => p.ShowGenerateButton, false));
 
         var generateButtons = cut.FindAll("button.generate-button");
@@ -57,7 +58,7 @@ public class ImagePickerTests : TestContext
     [Fact]
     public void ImagePicker_WhenGenerating_ShowsProgressIndicator()
     {
-        var cut = RenderComponent<ImagePicker>(parameters => parameters
+        var cut = Render<ImagePicker>(parameters => parameters
             .Add(p => p.ShowGenerateButton, true)
             .Add(p => p.GenerationPrompt, "test prompt"));
 
@@ -75,11 +76,10 @@ public class ImagePickerTests : TestContext
         Guid? capturedImageId = null;
         var expectedImageId = Guid.NewGuid();
 
-        var cut = RenderComponent<ImagePicker>(parameters => parameters
+        var cut = Render<ImagePicker>(parameters => parameters
             .Add(p => p.ImageId, null)
             .Add(p => p.ImageIdChanged, newId => capturedImageId = newId));
 
-        cut.Instance.ImageId = expectedImageId;
         cut.Instance.ImageIdChanged.InvokeAsync(expectedImageId);
 
         capturedImageId.ShouldBe(expectedImageId);

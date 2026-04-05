@@ -1,0 +1,9 @@
+@namespace DungeonMaster.Web.Components.Layout
+
+<div class="@PanelCssClass">
+    @if (IsVisible)
+    {
+        <button class="dm-right-panel__close" @onclick="Close">&times;</button>
+        @ChildContent
+    }
+</div>

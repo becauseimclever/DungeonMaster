@@ -1,0 +1,15 @@
+@namespace DungeonMaster.Web.Components.Auth
+
+@if (IsAuthenticated)
+{
+    <div class="dm-login">
+        <span class="dm-login__username">@UserName</span>
+        <button class="dm-login__logout-btn" type="button">Logout</button>
+    </div>
+}
+else
+{
+    <div class="dm-login">
+        <button class="dm-login__login-btn" type="button">Login</button>
+    </div>
+}

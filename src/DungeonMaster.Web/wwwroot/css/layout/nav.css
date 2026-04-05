@@ -44,3 +44,23 @@
     opacity: 0;
     pointer-events: none;
 }
+
+.dm-nav__toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: var(--dm-space-3) var(--dm-space-4);
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--dm-border-color);
+    color: var(--dm-color-on-surface-muted);
+    cursor: pointer;
+    font-size: var(--dm-font-size-lg);
+    transition: color var(--dm-transition-fast), background-color var(--dm-transition-fast);
+}
+
+.dm-nav__toggle:hover {
+    color: var(--dm-color-on-surface);
+    background-color: var(--dm-color-surface-overlay);
+}

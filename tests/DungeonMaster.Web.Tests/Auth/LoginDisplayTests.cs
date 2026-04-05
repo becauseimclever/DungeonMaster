@@ -28,7 +28,7 @@ public class LoginDisplayTests : BunitContext
         this.AddTestAuthorization(); // unauthenticated by default
 
         // Act
-        var cut = RenderComponent<LoginDisplay>();
+        var cut = Render<LoginDisplay>();
 
         // Assert
         cut.Find(LoginButtonSelector).ShouldNotBeNull();
@@ -41,7 +41,7 @@ public class LoginDisplayTests : BunitContext
         this.AddTestAuthorization(); // unauthenticated by default
 
         // Act
-        var cut = RenderComponent<LoginDisplay>();
+        var cut = Render<LoginDisplay>();
 
         // Assert
         cut.FindAll(UserNameSelector).ShouldBeEmpty();
@@ -56,7 +56,7 @@ public class LoginDisplayTests : BunitContext
         authContext.SetRoles(AppRoles.Player);
 
         // Act
-        var cut = RenderComponent<LoginDisplay>();
+        var cut = Render<LoginDisplay>();
 
         // Assert
         cut.Find(LogoutButtonSelector).ShouldNotBeNull();
@@ -71,7 +71,7 @@ public class LoginDisplayTests : BunitContext
         authContext.SetAuthorized(TestUserName);
 
         // Act
-        var cut = RenderComponent<LoginDisplay>();
+        var cut = Render<LoginDisplay>();
 
         // Assert
         cut.Find(UserNameSelector).TextContent.ShouldContain(TestUserName);

@@ -1,0 +1,18 @@
+/* Theme Selector dropdown */
+
+.dm-theme-selector {
+    background-color: var(--dm-color-surface-overlay);
+    color: var(--dm-color-on-surface);
+    border: 1px solid var(--dm-border-color);
+    border-radius: var(--dm-border-radius-sm);
+    padding: var(--dm-space-1) var(--dm-space-2);
+    font-size: var(--dm-font-size-sm);
+    font-family: var(--dm-font-family-base);
+    cursor: pointer;
+    transition: border-color var(--dm-transition-fast);
+}
+
+.dm-theme-selector:focus {
+    outline: none;
+    border-color: var(--dm-color-primary);
+}

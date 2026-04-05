@@ -16,7 +16,7 @@ public class MainLayoutTests : BunitContext
     public void Render_Always_HasDmShellRootElement()
     {
         // Arrange & Act
-        var cut = RenderComponent<MainLayout>();
+        var cut = Render<MainLayout>();
 
         // Assert
         cut.Find(".dm-shell").ShouldNotBeNull();
@@ -26,7 +26,7 @@ public class MainLayoutTests : BunitContext
     public void Render_Always_AppliesThemeDarkClassByDefault()
     {
         // Arrange & Act
-        var cut = RenderComponent<MainLayout>();
+        var cut = Render<MainLayout>();
 
         // Assert
         cut.Find(".theme-dark").ShouldNotBeNull();
@@ -36,7 +36,7 @@ public class MainLayoutTests : BunitContext
     public void Render_Always_HasNavigationColumn()
     {
         // Arrange & Act
-        var cut = RenderComponent<MainLayout>();
+        var cut = Render<MainLayout>();
 
         // Assert
         cut.Find(".dm-nav").ShouldNotBeNull();
@@ -46,7 +46,7 @@ public class MainLayoutTests : BunitContext
     public void Render_Always_HasMainContentArea()
     {
         // Arrange & Act
-        var cut = RenderComponent<MainLayout>();
+        var cut = Render<MainLayout>();
 
         // Assert
         cut.Find(".dm-content").ShouldNotBeNull();
@@ -56,7 +56,7 @@ public class MainLayoutTests : BunitContext
     public void Render_Always_ContainsTitleBarComponent()
     {
         // Arrange & Act
-        var cut = RenderComponent<MainLayout>();
+        var cut = Render<MainLayout>();
 
         // Assert
         cut.FindComponent<TitleBar>().ShouldNotBeNull();
@@ -66,7 +66,7 @@ public class MainLayoutTests : BunitContext
     public void Render_Always_ContainsRightPanelComponent()
     {
         // Arrange & Act
-        var cut = RenderComponent<MainLayout>();
+        var cut = Render<MainLayout>();
 
         // Assert
         cut.FindComponent<RightPanel>().ShouldNotBeNull();
@@ -76,7 +76,7 @@ public class MainLayoutTests : BunitContext
     public void RightPanel_ByDefault_IsNotVisible()
     {
         // Arrange & Act
-        var cut = RenderComponent<MainLayout>();
+        var cut = Render<MainLayout>();
 
         // Assert
         cut.FindComponent<RightPanel>().Instance.IsVisible.ShouldBeFalse();
@@ -86,7 +86,7 @@ public class MainLayoutTests : BunitContext
     public void ShowRightPanel_WhenCalled_RightPanelBecomesVisible()
     {
         // Arrange
-        var cut = RenderComponent<MainLayout>();
+        var cut = Render<MainLayout>();
 
         // Act
         cut.Instance.ShowRightPanel();
@@ -99,7 +99,7 @@ public class MainLayoutTests : BunitContext
     public void HideRightPanel_WhenRightPanelIsVisible_RightPanelBecomesHidden()
     {
         // Arrange
-        var cut = RenderComponent<MainLayout>();
+        var cut = Render<MainLayout>();
         cut.Instance.ShowRightPanel();
 
         // Act

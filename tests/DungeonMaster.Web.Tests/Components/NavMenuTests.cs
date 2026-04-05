@@ -19,7 +19,7 @@ public class NavMenuTests : BunitContext
     public void Render_Always_RendersWithoutException()
     {
         // Arrange & Act
-        var cut = RenderComponent<NavMenu>();
+        var cut = Render<NavMenu>();
 
         // Assert
         cut.Markup.ShouldNotBeNullOrWhiteSpace();
@@ -29,7 +29,7 @@ public class NavMenuTests : BunitContext
     public void Render_Always_HasCollapseToggleButton()
     {
         // Arrange & Act
-        var cut = RenderComponent<NavMenu>();
+        var cut = Render<NavMenu>();
 
         // Assert
         cut.Find(NavToggleSelector).ShouldNotBeNull();
@@ -39,7 +39,7 @@ public class NavMenuTests : BunitContext
     public void Render_ByDefault_IsExpanded()
     {
         // Arrange & Act
-        var cut = RenderComponent<NavMenu>();
+        var cut = Render<NavMenu>();
 
         // Assert
         cut.Instance.IsCollapsed.ShouldBeFalse();
@@ -49,7 +49,7 @@ public class NavMenuTests : BunitContext
     public void CollapseToggle_WhenClickedOnce_CollapsesNav()
     {
         // Arrange
-        var cut = RenderComponent<NavMenu>();
+        var cut = Render<NavMenu>();
 
         // Act
         cut.Find(NavToggleSelector).Click();
@@ -62,7 +62,7 @@ public class NavMenuTests : BunitContext
     public void CollapseToggle_WhenClickedTwice_ExpandsNavAgain()
     {
         // Arrange
-        var cut = RenderComponent<NavMenu>();
+        var cut = Render<NavMenu>();
         cut.Find(NavToggleSelector).Click();
 
         // Act
@@ -76,7 +76,7 @@ public class NavMenuTests : BunitContext
     public void Render_WhenCollapsed_AppliesCollapsedCssClass()
     {
         // Arrange
-        var cut = RenderComponent<NavMenu>(p => p.Add(m => m.IsCollapsed, true));
+        var cut = Render<NavMenu>(p => p.Add(m => m.IsCollapsed, true));
 
         // Assert
         cut.Find($".{NavCollapsedClass}").ShouldNotBeNull();
@@ -86,7 +86,7 @@ public class NavMenuTests : BunitContext
     public void Render_WhenExpanded_ItemLabelsAreVisible()
     {
         // Arrange & Act
-        var cut = RenderComponent<NavMenu>(p => p.Add(m => m.IsCollapsed, false));
+        var cut = Render<NavMenu>(p => p.Add(m => m.IsCollapsed, false));
 
         // Assert
         cut.FindAll(NavItemLabelSelector).Count.ShouldBeGreaterThan(0);
@@ -96,7 +96,7 @@ public class NavMenuTests : BunitContext
     public void Render_Always_HasDashboardLink()
     {
         // Arrange & Act
-        var cut = RenderComponent<NavMenu>();
+        var cut = Render<NavMenu>();
 
         // Assert
         cut.Find("a[href='/dashboard']").ShouldNotBeNull();
@@ -106,7 +106,7 @@ public class NavMenuTests : BunitContext
     public void Render_Always_HasWorldBuildingLink()
     {
         // Arrange & Act
-        var cut = RenderComponent<NavMenu>();
+        var cut = Render<NavMenu>();
 
         // Assert
         cut.Find("a[href='/worlds']").ShouldNotBeNull();
@@ -116,7 +116,7 @@ public class NavMenuTests : BunitContext
     public void Render_Always_HasRulesetsLink()
     {
         // Arrange & Act
-        var cut = RenderComponent<NavMenu>();
+        var cut = Render<NavMenu>();
 
         // Assert
         cut.Find("a[href='/rulesets']").ShouldNotBeNull();
@@ -126,7 +126,7 @@ public class NavMenuTests : BunitContext
     public void ToggleCollapse_WhenCalled_TogglesIsCollapsedState()
     {
         // Arrange
-        var cut = RenderComponent<NavMenu>();
+        var cut = Render<NavMenu>();
         var initialState = cut.Instance.IsCollapsed;
 
         // Act

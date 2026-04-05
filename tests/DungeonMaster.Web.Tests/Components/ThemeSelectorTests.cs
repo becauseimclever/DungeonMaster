@@ -20,7 +20,7 @@ public class ThemeSelectorTests : BunitContext
     public void Render_Always_RendersWithoutException()
     {
         // Arrange & Act
-        var cut = RenderComponent<ThemeSelector>();
+        var cut = Render<ThemeSelector>();
 
         // Assert
         cut.Markup.ShouldNotBeNullOrWhiteSpace();
@@ -30,7 +30,7 @@ public class ThemeSelectorTests : BunitContext
     public void Render_Always_HasDropdownElement()
     {
         // Arrange & Act
-        var cut = RenderComponent<ThemeSelector>();
+        var cut = Render<ThemeSelector>();
 
         // Assert
         cut.Find(DropdownSelector).ShouldNotBeNull();
@@ -40,7 +40,7 @@ public class ThemeSelectorTests : BunitContext
     public void Render_ByDefault_DarkThemeIsSelected()
     {
         // Arrange & Act
-        var cut = RenderComponent<ThemeSelector>();
+        var cut = Render<ThemeSelector>();
 
         // Assert
         cut.Instance.SelectedTheme.ShouldBe(DefaultTheme);
@@ -50,7 +50,7 @@ public class ThemeSelectorTests : BunitContext
     public void Render_Always_HasDarkThemeOption()
     {
         // Arrange & Act
-        var cut = RenderComponent<ThemeSelector>();
+        var cut = Render<ThemeSelector>();
 
         // Assert
         cut.Find($"option[value='{DefaultTheme}']").ShouldNotBeNull();
@@ -60,7 +60,7 @@ public class ThemeSelectorTests : BunitContext
     public void Render_Always_HasLightThemeOption()
     {
         // Arrange & Act
-        var cut = RenderComponent<ThemeSelector>();
+        var cut = Render<ThemeSelector>();
 
         // Assert
         cut.Find($"option[value='{LightTheme}']").ShouldNotBeNull();
@@ -71,7 +71,7 @@ public class ThemeSelectorTests : BunitContext
     {
         // Arrange
         string? raisedTheme = null;
-        var cut = RenderComponent<ThemeSelector>(p =>
+        var cut = Render<ThemeSelector>(p =>
             p.Add(t => t.OnThemeChanged, (string theme) => { raisedTheme = theme; }));
 
         // Act
@@ -85,7 +85,7 @@ public class ThemeSelectorTests : BunitContext
     public void OnThemeChanged_WhenThemeSelected_UpdatesSelectedTheme()
     {
         // Arrange
-        var cut = RenderComponent<ThemeSelector>();
+        var cut = Render<ThemeSelector>();
 
         // Act
         cut.Find(DropdownSelector).Change(LightTheme);
@@ -98,7 +98,7 @@ public class ThemeSelectorTests : BunitContext
     public void Render_Always_AccessibleWithoutAuthentication()
     {
         // Arrange & Act — no auth services registered, component must render cleanly
-        var cut = RenderComponent<ThemeSelector>();
+        var cut = Render<ThemeSelector>();
 
         // Assert
         cut.Find(DropdownSelector).ShouldNotBeNull();

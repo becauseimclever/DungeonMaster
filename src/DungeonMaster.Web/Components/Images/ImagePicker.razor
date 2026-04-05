@@ -1,0 +1,22 @@
+@namespace DungeonMaster.Web.Components.Images
+
+<div class="dm-image-picker">
+    @if (ImageId is null)
+    {
+        <div class="image-placeholder"></div>
+    }
+    else
+    {
+        <img class="image-preview" src="@ImageSource" alt="Selected image" />
+    }
+
+    @if (ShowGenerateButton)
+    {
+        <button class="generate-button" type="button" @onclick="StartGeneration">Generate</button>
+    }
+
+    @if (IsGenerating)
+    {
+        <div class="progress-indicator">Generating...</div>
+    }
+</div>

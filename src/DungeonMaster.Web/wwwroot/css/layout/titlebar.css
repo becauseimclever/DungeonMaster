@@ -27,3 +27,9 @@
     align-items: center;
     gap: var(--dm-space-3);
 }
+
+.dm-titlebar__login,
+.dm-titlebar__theme {
+    display: flex;
+    align-items: center;
+}

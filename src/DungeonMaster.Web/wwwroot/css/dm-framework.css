@@ -7,5 +7,7 @@
 @import 'layout/nav.css';
 @import 'layout/titlebar.css';
 @import 'layout/content.css';
+@import 'components/right-panel.css';
+@import 'components/theme-selector.css';
 @import 'themes/dark.css';
 @import 'themes/light.css';

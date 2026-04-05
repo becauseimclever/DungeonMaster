@@ -1,3 +1,26 @@
-﻿<NavLink class="dm-nav__item" href="" Match="NavLinkMatch.All">
-    <span class="dm-nav__item-label">Home</span>
-</NavLink>
+@namespace DungeonMaster.Web.Layout
+
+<nav class="@NavCssClass">
+    <button class="dm-nav__toggle" @onclick="ToggleCollapse">&#9776;</button>
+    <a href="/dashboard" class="dm-nav__item">
+        <span class="dm-nav__item-label">Dashboard</span>
+    </a>
+    <a href="/worlds" class="dm-nav__item">
+        <span class="dm-nav__item-label">World Building</span>
+    </a>
+    <a href="/rulesets" class="dm-nav__item">
+        <span class="dm-nav__item-label">Rulesets</span>
+    </a>
+    <a href="/items" class="dm-nav__item">
+        <span class="dm-nav__item-label">Item Catalog</span>
+    </a>
+    <a href="/players" class="dm-nav__item">
+        <span class="dm-nav__item-label">Players</span>
+    </a>
+    <a href="/sessions" class="dm-nav__item">
+        <span class="dm-nav__item-label">Sessions</span>
+    </a>
+    <a href="/settings" class="dm-nav__item">
+        <span class="dm-nav__item-label">Settings</span>
+    </a>
+</nav>

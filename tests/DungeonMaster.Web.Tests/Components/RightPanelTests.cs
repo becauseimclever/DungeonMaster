@@ -20,7 +20,7 @@ public class RightPanelTests : BunitContext
     public void Render_Always_RendersWithoutException()
     {
         // Arrange & Act
-        var cut = RenderComponent<RightPanel>();
+        var cut = Render<RightPanel>();
 
         // Assert
         cut.Markup.ShouldNotBeNullOrWhiteSpace();
@@ -30,7 +30,7 @@ public class RightPanelTests : BunitContext
     public void Render_ByDefault_IsNotVisible()
     {
         // Arrange & Act
-        var cut = RenderComponent<RightPanel>();
+        var cut = Render<RightPanel>();
 
         // Assert
         cut.Instance.IsVisible.ShouldBeFalse();
@@ -40,7 +40,7 @@ public class RightPanelTests : BunitContext
     public void Render_WhenIsVisibleIsFalse_PanelHasHiddenClass()
     {
         // Arrange & Act
-        var cut = RenderComponent<RightPanel>(p => p.Add(r => r.IsVisible, false));
+        var cut = Render<RightPanel>(p => p.Add(r => r.IsVisible, false));
 
         // Assert
         cut.Find($".{PanelHiddenClass}").ShouldNotBeNull();
@@ -50,7 +50,7 @@ public class RightPanelTests : BunitContext
     public void Render_WhenIsVisibleIsTrue_PanelDoesNotHaveHiddenClass()
     {
         // Arrange & Act
-        var cut = RenderComponent<RightPanel>(p => p.Add(r => r.IsVisible, true));
+        var cut = Render<RightPanel>(p => p.Add(r => r.IsVisible, true));
 
         // Assert
         cut.FindAll($".{PanelHiddenClass}").Count.ShouldBe(0);
@@ -63,7 +63,7 @@ public class RightPanelTests : BunitContext
         const string testContent = "<p id=\"panel-content\">Panel body</p>";
 
         // Act
-        var cut = RenderComponent<RightPanel>(p =>
+        var cut = Render<RightPanel>(p =>
         {
             p.Add(r => r.IsVisible, true);
             p.Add(r => r.ChildContent, testContent);
@@ -80,7 +80,7 @@ public class RightPanelTests : BunitContext
         const string testContent = "<p id=\"hidden-content\">Hidden body</p>";
 
         // Act
-        var cut = RenderComponent<RightPanel>(p =>
+        var cut = Render<RightPanel>(p =>
         {
             p.Add(r => r.IsVisible, false);
             p.Add(r => r.ChildContent, testContent);
@@ -94,7 +94,7 @@ public class RightPanelTests : BunitContext
     public void Render_Always_HasCloseButton()
     {
         // Arrange & Act
-        var cut = RenderComponent<RightPanel>(p => p.Add(r => r.IsVisible, true));
+        var cut = Render<RightPanel>(p => p.Add(r => r.IsVisible, true));
 
         // Assert
         cut.Find(CloseButtonSelector).ShouldNotBeNull();
@@ -104,7 +104,7 @@ public class RightPanelTests : BunitContext
     public void CloseButton_WhenClicked_SetsIsVisibleToFalse()
     {
         // Arrange
-        var cut = RenderComponent<RightPanel>(p => p.Add(r => r.IsVisible, true));
+        var cut = Render<RightPanel>(p => p.Add(r => r.IsVisible, true));
 
         // Act
         cut.Find(CloseButtonSelector).Click();
@@ -117,10 +117,10 @@ public class RightPanelTests : BunitContext
     public void IsVisible_WhenSetToTrue_PanelBecomesVisible()
     {
         // Arrange
-        var cut = RenderComponent<RightPanel>(p => p.Add(r => r.IsVisible, false));
+        var cut = Render<RightPanel>(p => p.Add(r => r.IsVisible, false));
 
         // Act
-        cut.SetParametersAndRender(p => p.Add(r => r.IsVisible, true));
+        cut = Render<RightPanel>(p => p.Add(r => r.IsVisible, true));
 
         // Assert
         cut.Instance.IsVisible.ShouldBeTrue();

@@ -1,0 +1,40 @@
+/* Right Panel — slide-in panel from the right edge */
+
+.dm-right-panel {
+    position: fixed;
+    top: var(--dm-titlebar-height);
+    right: 0;
+    bottom: 0;
+    width: var(--dm-right-panel-width);
+    background-color: var(--dm-color-surface-raised);
+    border-left: 1px solid var(--dm-border-color);
+    z-index: var(--dm-z-right-panel);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(0);
+    transition: transform var(--dm-transition-base);
+    box-shadow: var(--dm-shadow-lg);
+}
+
+.dm-right-panel--hidden {
+    transform: translateX(100%);
+    pointer-events: none;
+}
+
+.dm-right-panel__close {
+    align-self: flex-end;
+    margin: var(--dm-space-2);
+    background: transparent;
+    border: 1px solid var(--dm-border-color);
+    color: var(--dm-color-on-surface-muted);
+    border-radius: var(--dm-border-radius-sm);
+    padding: var(--dm-space-1) var(--dm-space-2);
+    cursor: pointer;
+    font-size: var(--dm-font-size-base);
+    transition: color var(--dm-transition-fast), background-color var(--dm-transition-fast);
+}
+
+.dm-right-panel__close:hover {
+    color: var(--dm-color-on-surface);
+    background-color: var(--dm-color-surface-overlay);
+}

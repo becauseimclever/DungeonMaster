@@ -1,15 +1,12 @@
 ﻿@inherits LayoutComponentBase
 
-<div class="dm-shell">
-    <header class="dm-titlebar">
-        <span class="dm-titlebar__brand">DungeonMaster</span>
-    </header>
+<div class="dm-shell theme-dark">
+    <TitleBar />
     <div class="dm-body">
-        <nav class="dm-nav">
-            <NavMenu />
-        </nav>
+        <NavMenu />
         <main class="dm-content">
             @Body
         </main>
     </div>
+    <RightPanel IsVisible="@_rightPanelVisible" />
 </div>

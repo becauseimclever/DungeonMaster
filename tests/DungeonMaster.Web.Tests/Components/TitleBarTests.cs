@@ -21,7 +21,7 @@ public class TitleBarTests : BunitContext
     public void Render_Always_RendersWithoutException()
     {
         // Arrange & Act
-        var cut = RenderComponent<TitleBar>();
+        var cut = Render<TitleBar>();
 
         // Assert
         cut.Markup.ShouldNotBeNullOrWhiteSpace();
@@ -31,7 +31,7 @@ public class TitleBarTests : BunitContext
     public void Render_Always_DisplaysAppTitleOnLeft()
     {
         // Arrange & Act
-        var cut = RenderComponent<TitleBar>();
+        var cut = Render<TitleBar>();
 
         // Assert
         cut.Find(BrandSelector).TextContent.ShouldContain(AppTitle);
@@ -41,7 +41,7 @@ public class TitleBarTests : BunitContext
     public void Render_Always_HasLoginDisplayArea()
     {
         // Arrange & Act
-        var cut = RenderComponent<TitleBar>();
+        var cut = Render<TitleBar>();
 
         // Assert
         cut.Find(LoginDisplayAreaSelector).ShouldNotBeNull();
@@ -51,7 +51,7 @@ public class TitleBarTests : BunitContext
     public void Render_Always_HasThemeSelectorArea()
     {
         // Arrange & Act
-        var cut = RenderComponent<TitleBar>();
+        var cut = Render<TitleBar>();
 
         // Assert
         cut.Find(ThemeSelectorAreaSelector).ShouldNotBeNull();
@@ -64,7 +64,7 @@ public class TitleBarTests : BunitContext
         const string loginContent = "<span id=\"test-login\">Login</span>";
 
         // Act
-        var cut = RenderComponent<TitleBar>(p =>
+        var cut = Render<TitleBar>(p =>
             p.Add(t => t.LoginDisplay, loginContent));
 
         // Assert
@@ -78,7 +78,7 @@ public class TitleBarTests : BunitContext
         const string themeContent = "<span id=\"test-theme\">Theme</span>";
 
         // Act
-        var cut = RenderComponent<TitleBar>(p =>
+        var cut = Render<TitleBar>(p =>
             p.Add(t => t.ThemeSelectorContent, themeContent));
 
         // Assert

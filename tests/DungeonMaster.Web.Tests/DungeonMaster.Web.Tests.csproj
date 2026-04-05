@@ -5,7 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
-    <NoWarn>$(NoWarn);SA0001</NoWarn>
+    <NoWarn>$(NoWarn);SA0001;CS0618;CS0619</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
@@ -24,6 +24,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\DungeonMaster.Web\DungeonMaster.Web.csproj" />
+    <ProjectReference Include="..\..\src\DungeonMaster.Shared\DungeonMaster.Shared.csproj" />
   </ItemGroup>
 
 </Project>
