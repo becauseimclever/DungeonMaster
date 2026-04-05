@@ -1,11 +1,11 @@
-namespace DungeonMaster.Core.Tests.Items;
-
 using DungeonMaster.Core.Entities;
 using DungeonMaster.Core.Items;
 using DungeonMaster.Core.Repositories;
 using DungeonMaster.Core.Tests.Helpers;
 using Moq;
 using Shouldly;
+
+namespace DungeonMaster.Core.Tests.Items;
 
 public class ItemServiceTests
 {
@@ -28,14 +28,14 @@ public class ItemServiceTests
             Description = "A magical sword wreathed in flames",
             Rarity = "Rare",
             ItemType = "Weapon",
-            IsAvailable = true
+            IsAvailable = true,
         };
 
         _itemRepository.Setup(r => r.GetByNameAsync(command.Name))
             .ReturnsAsync((Item?)null);
 
-        _itemRepository.Setup(r => r.AddAsync(It.IsAny<Item>()))
-            .ReturnsAsync((Item i) => i);
+        _itemRepository.Setup(r => r.AddAsync(It.IsAny<Item>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Item i, CancellationToken ct) => i);
 
         // Act
         var result = await _itemService.CreateItemAsync(command);
@@ -54,13 +54,13 @@ public class ItemServiceTests
         var existingItem = new Item
         {
             Id = Guid.NewGuid(),
-            Name = "Flame Tongue Longsword"
+            Name = "Flame Tongue Longsword",
         };
 
         var command = new CreateItemCommand
         {
             Name = "Flame Tongue Longsword",
-            Description = "Duplicate item"
+            Description = "Duplicate item",
         };
 
         _itemRepository.Setup(r => r.GetByNameAsync(command.Name))
@@ -82,7 +82,7 @@ public class ItemServiceTests
             Id = itemId,
             Name = "Flame Tongue Longsword",
             Description = "A magical sword",
-            Rarity = "Rare"
+            Rarity = "Rare",
         };
 
         _itemRepository.Setup(r => r.GetByIdAsync(itemId))
@@ -122,21 +122,21 @@ public class ItemServiceTests
         {
             Id = itemId,
             Name = "Flame Tongue Longsword",
-            Description = "Old description"
+            Description = "Old description",
         };
 
         var updateCommand = new UpdateItemCommand
         {
             Id = itemId,
             Description = "New description",
-            Rarity = "Very Rare"
+            Rarity = "Very Rare",
         };
 
         _itemRepository.Setup(r => r.GetByIdAsync(itemId))
             .ReturnsAsync(item);
 
-        _itemRepository.Setup(r => r.UpdateAsync(It.IsAny<Item>()))
-            .ReturnsAsync((Item i) => i);
+        _itemRepository.Setup(r => r.UpdateAsync(It.IsAny<Item>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Item i, CancellationToken ct) => i);
 
         // Act
         var result = await _itemService.UpdateItemAsync(updateCommand);
@@ -156,7 +156,7 @@ public class ItemServiceTests
         var item = new Item
         {
             Id = itemId,
-            Name = "Flame Tongue Longsword"
+            Name = "Flame Tongue Longsword",
         };
 
         _itemRepository.Setup(r => r.GetByIdAsync(itemId))
@@ -179,7 +179,7 @@ public class ItemServiceTests
         var weapons = new List<Item>
         {
             new Weapon { Id = Guid.NewGuid(), Name = "Longsword" },
-            new Weapon { Id = Guid.NewGuid(), Name = "Dagger" }
+            new Weapon { Id = Guid.NewGuid(), Name = "Dagger" },
         };
 
         _itemRepository.Setup(r => r.GetByTypeAsync("Weapon"))
@@ -201,7 +201,7 @@ public class ItemServiceTests
         var spells = new List<Item>
         {
             new Spell { Id = Guid.NewGuid(), Name = "Fireball" },
-            new Spell { Id = Guid.NewGuid(), Name = "Lightning Bolt" }
+            new Spell { Id = Guid.NewGuid(), Name = "Lightning Bolt" },
         };
 
         _itemRepository.Setup(r => r.GetByTypeAsync("Spell"))
@@ -226,14 +226,14 @@ public class ItemServiceTests
         {
             Id = itemId,
             Name = "Flame Tongue Longsword",
-            ImageId = null
+            ImageId = null,
         };
 
         _itemRepository.Setup(r => r.GetByIdAsync(itemId))
             .ReturnsAsync(item);
 
-        _itemRepository.Setup(r => r.UpdateAsync(It.IsAny<Item>()))
-            .ReturnsAsync((Item i) => i);
+        _itemRepository.Setup(r => r.UpdateAsync(It.IsAny<Item>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Item i, CancellationToken ct) => i);
 
         // Act
         var result = await _itemService.SetItemImageAsync(itemId, imageId);
@@ -253,14 +253,14 @@ public class ItemServiceTests
         {
             Id = itemId,
             Name = "Flame Tongue Longsword",
-            ImageId = Guid.NewGuid()
+            ImageId = Guid.NewGuid(),
         };
 
         _itemRepository.Setup(r => r.GetByIdAsync(itemId))
             .ReturnsAsync(item);
 
-        _itemRepository.Setup(r => r.UpdateAsync(It.IsAny<Item>()))
-            .ReturnsAsync((Item i) => i);
+        _itemRepository.Setup(r => r.UpdateAsync(It.IsAny<Item>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Item i, CancellationToken ct) => i);
 
         // Act
         var result = await _itemService.SetItemImageAsync(itemId, null);

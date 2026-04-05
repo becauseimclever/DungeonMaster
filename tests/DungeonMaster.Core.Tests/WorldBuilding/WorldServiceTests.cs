@@ -1,11 +1,11 @@
-namespace DungeonMaster.Core.Tests.WorldBuilding;
-
 using DungeonMaster.Core.Entities;
 using DungeonMaster.Core.Repositories;
 using DungeonMaster.Core.Tests.Helpers;
 using DungeonMaster.Core.WorldBuilding;
 using Moq;
 using Shouldly;
+
+namespace DungeonMaster.Core.Tests.WorldBuilding;
 
 public class WorldServiceTests
 {
@@ -27,14 +27,14 @@ public class WorldServiceTests
             Name = "Gallanthia",
             Description = "A world of magic and wonder",
             ToneMood = "Epic, Mythic",
-            CreationLore = "In the beginning..."
+            CreationLore = "In the beginning...",
         };
 
-        _worldRepository.Setup(r => r.GetByNameAsync(command.Name))
+        _worldRepository.Setup(r => r.GetByNameAsync(command.Name, It.IsAny<CancellationToken>()))
             .ReturnsAsync((World?)null);
 
-        _worldRepository.Setup(r => r.AddAsync(It.IsAny<World>()))
-            .ReturnsAsync((World w) => w);
+        _worldRepository.Setup(r => r.AddAsync(It.IsAny<World>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((World w, CancellationToken ct) => w);
 
         // Act
         var result = await _worldService.CreateWorldAsync(command);
@@ -54,16 +54,16 @@ public class WorldServiceTests
         var existingWorld = new World
         {
             Id = Guid.NewGuid(),
-            Name = "Gallanthia"
+            Name = "Gallanthia",
         };
 
         var command = new CreateWorldCommand
         {
             Name = "Gallanthia",
-            Description = "A duplicate world"
+            Description = "A duplicate world",
         };
 
-        _worldRepository.Setup(r => r.GetByNameAsync(command.Name))
+        _worldRepository.Setup(r => r.GetByNameAsync(command.Name, It.IsAny<CancellationToken>()))
             .ReturnsAsync(existingWorld);
 
         // Act & Assert
@@ -81,7 +81,7 @@ public class WorldServiceTests
         {
             Id = worldId,
             Name = "Gallanthia",
-            Description = "A world of magic and wonder"
+            Description = "A world of magic and wonder",
         };
 
         _worldRepository.Setup(r => r.GetByIdAsync(worldId))
@@ -102,7 +102,7 @@ public class WorldServiceTests
         // Arrange
         var worldId = Guid.NewGuid();
 
-        _worldRepository.Setup(r => r.GetByIdAsync(worldId))
+        _worldRepository.Setup(r => r.GetByIdAsync(worldId, It.IsAny<CancellationToken>()))
             .ReturnsAsync((World?)null);
 
         // Act
@@ -121,7 +121,7 @@ public class WorldServiceTests
         {
             Id = worldId,
             Name = "Gallanthia",
-            Regions = new List<Region>()
+            Regions = new List<Region>(),
         };
 
         var regionCommand = new AddRegionCommand
@@ -129,14 +129,14 @@ public class WorldServiceTests
             WorldId = worldId,
             Name = "The Blighted Marshes",
             Description = "A dark and foreboding region",
-            TerrainType = "Swamp"
+            TerrainType = "Swamp",
         };
 
-        _worldRepository.Setup(r => r.GetByIdAsync(worldId))
+        _worldRepository.Setup(r => r.GetByIdAsync(worldId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(world);
 
-        _worldRepository.Setup(r => r.UpdateAsync(It.IsAny<World>()))
-            .ReturnsAsync((World w) => w);
+        _worldRepository.Setup(r => r.UpdateAsync(It.IsAny<World>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((World w, CancellationToken ct) => w);
 
         // Act
         var result = await _worldService.AddRegionAsync(regionCommand);
@@ -145,7 +145,7 @@ public class WorldServiceTests
         result.ShouldNotBeNull();
         result.Name.ShouldBe(regionCommand.Name);
         result.WorldId.ShouldBe(worldId);
-        _worldRepository.Verify(r => r.UpdateAsync(It.IsAny<World>()), Times.Once);
+        _worldRepository.Verify(r => r.UpdateAsync(It.IsAny<World>(), It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
@@ -157,21 +157,21 @@ public class WorldServiceTests
         {
             Id = worldId,
             Name = "Gallanthia",
-            Description = "Old description"
+            Description = "Old description",
         };
 
         var updateCommand = new UpdateWorldCommand
         {
             Id = worldId,
             Description = "New description",
-            ToneMood = "Dark, Grim"
+            ToneMood = "Dark, Grim",
         };
 
-        _worldRepository.Setup(r => r.GetByIdAsync(worldId))
+        _worldRepository.Setup(r => r.GetByIdAsync(worldId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(world);
 
-        _worldRepository.Setup(r => r.UpdateAsync(It.IsAny<World>()))
-            .ReturnsAsync((World w) => w);
+        _worldRepository.Setup(r => r.UpdateAsync(It.IsAny<World>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((World w, CancellationToken ct) => w);
 
         // Act
         var result = await _worldService.UpdateWorldAsync(updateCommand);
@@ -180,7 +180,7 @@ public class WorldServiceTests
         result.ShouldNotBeNull();
         result.Description.ShouldBe(updateCommand.Description);
         result.ToneMood.ShouldBe(updateCommand.ToneMood);
-        _worldRepository.Verify(r => r.UpdateAsync(It.IsAny<World>()), Times.Once);
+        _worldRepository.Verify(r => r.UpdateAsync(It.IsAny<World>(), It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
@@ -191,20 +191,20 @@ public class WorldServiceTests
         var world = new World
         {
             Id = worldId,
-            Name = "Gallanthia"
+            Name = "Gallanthia",
         };
 
-        _worldRepository.Setup(r => r.GetByIdAsync(worldId))
+        _worldRepository.Setup(r => r.GetByIdAsync(worldId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(world);
 
-        _worldRepository.Setup(r => r.DeleteAsync(worldId))
+        _worldRepository.Setup(r => r.DeleteAsync(worldId, It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
 
         // Act
         await _worldService.DeleteWorldAsync(worldId);
 
         // Assert
-        _worldRepository.Verify(r => r.DeleteAsync(worldId), Times.Once);
+        _worldRepository.Verify(r => r.DeleteAsync(worldId, It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
@@ -215,10 +215,10 @@ public class WorldServiceTests
         {
             new World { Id = Guid.NewGuid(), Name = "Gallanthia" },
             new World { Id = Guid.NewGuid(), Name = "Shadowrealm" },
-            new World { Id = Guid.NewGuid(), Name = "Brightlands" }
+            new World { Id = Guid.NewGuid(), Name = "Brightlands" },
         };
 
-        _worldRepository.Setup(r => r.GetAllAsync())
+        _worldRepository.Setup(r => r.GetAllAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(worlds);
 
         // Act

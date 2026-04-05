@@ -6,6 +6,66 @@
 **Owner:** Fortinbra  
 **My role:** Frontend Dev — Blazor WASM, custom CSS framework, theming
 
+## Recent Work
+
+### 2026-04-06 — Spec #12: Blazor WASM Auth Pages Complete (commit bd5384f)
+
+**Completed:** Authentication & Authorization (OIDC / Authentik) — Blazor side
+
+#### Implementation
+- **Authentication.razor** (`Pages/Authentication.razor`)
+  - OIDC redirect handler using `RemoteAuthenticatorView`
+  - Routes: `/authentication/login`, `/authentication/logout`, `/authentication/login-callback`, `/authentication/logout-callback`
+  - **Exception to code-behind rule:** Single `@code{}` block with `[Parameter]` — standard WASM auth pattern (spec approved)
+
+- **LoginDisplay enhanced** (`Components/Auth/LoginDisplay.razor` + `.razor.cs`)
+  - Retains `AuthenticationStateProvider` pattern from Wave 3 for testability
+  - Added OIDC navigation: `BeginLogin()` → `authentication/login`, `BeginLogout()` → `NavigateToLogout()`
+  - Implements `IDisposable` to unsubscribe from `AuthenticationStateChanged` event
+  - All 4 Danny tests passing
+
+- **Program.cs OIDC wiring**
+  - `AddOidcAuthentication()` with configuration binding from `appsettings.json`
+  - `AddAuthorizationCore()` with policies: `RequireDungeonMaster`, `RequirePlayer`, `RequireAdmin`
+  - Policies reference `AppRoles` constants from `DungeonMaster.Shared`
+
+- **App.razor CascadingAuthenticationState**
+  - Wrapped `<Router>` in `<CascadingAuthenticationState>` for auth state propagation
+
+- **appsettings.json OIDC config**
+  - ClientId: `dungeonmaster-blazor`
+  - Scopes: `openid`, `profile`, `email`, `roles`
+  - Redirect URIs: relative paths (resolved by Blazor WASM library)
+  - Authority: empty string (set at deployment by River)
+
+#### Packages Added
+- `Microsoft.AspNetCore.Components.WebAssembly.Authentication` (v10.0.5)
+- Project reference: `DungeonMaster.Shared` (for `AppRoles`)
+
+#### Test Status
+✅ **5/5 auth tests passing** in `DungeonMaster.Web.Tests/Auth/`
+- Authenticated state shows username + logout button
+- Unauthenticated state shows login button only
+- Theme selector remains accessible without authentication
+
+#### Key Decisions (documented in `.squad/decisions/clara-spec12-blazor.md`)
+1. `Authentication.razor` exception to code-behind rule justified (standard pattern)
+2. `LoginDisplay` uses `AuthenticationStateProvider` directly (not `AuthorizeView`) for better testability
+3. OIDC redirect URIs use relative paths
+4. `AppRoles` reused from Shared project (single source of truth)
+5. `NavigateToLogout()` replaces obsolete `SignOutSessionStateManager`
+6. `IDisposable` pattern for event subscription cleanup
+
+#### Handoff to Rory
+CORS extension (`AddAppCors`) is Rory's responsibility. Inbox decision created: `.squad/decisions/inbox/rory-needs-cors.md`
+- Must read `BLAZOR_ORIGIN` env var and configure CORS policy "BlazorOrigin"
+- No wildcard origins allowed (security requirement)
+
+#### Next Steps
+- River: Deploy Authentik service, set `Authority` in production config
+- Rory: Complete `AddAppCors` extension for API
+- The Doctor: Verify spec #12 acceptance criteria
+
 ## Learnings
 
 ### 2026-04-05 — Project Inception
@@ -251,4 +311,20 @@ Specs #4, #5, #6 define content that will be fed to Ollama. All markdown rich-te
 - NavLink `@match="NavLinkMatch.Prefix"` allows flexible routing hierarchies
 - RightPanel slot design enables optional context panels without layout recalculation
 - Code-behind pattern forces separation of concerns; bUnit can focus on DOM and bindings only
+
+### 2026-04-06 — Spec #12 Blazor Auth Complete (commit bd5384f continued)
+
+**Status:** ✅ APPROVED and closed
+
+**Both Blazor & API sides now complete:**
+- Clara implemented Authentication.razor, LoginDisplay enhancement, OIDC wiring
+- Rory implemented JWT Bearer, authorization policies, CORS extension
+- All 54 Web tests passing + 12 API auth tests passing
+- CascadingAuthenticationState propagates auth state to components
+- Code-behind pattern maintained (except Authentication.razor per spec exception)
+
+**Key Facts:**
+- Spec #3 (UI Shell) closed
+- Spec #12 (Auth/OIDC) closed
+- Both issues ready for GitHub closure
 

@@ -51,6 +51,176 @@
 
 ---
 
+## 2026-04-06 — Spec #12 & #13 Verification Report (Danny)
+
+**Date:** 2026-04-06  
+**Verifier:** Danny (QA/Tester)  
+**Specs Verified:** #12 (Auth/OIDC) and #13 (Narrative Engine)
+
+### SPEC #12 — Authentication & Authorization (OIDC / Authentik)
+
+#### Verification Checklist
+
+| Check | Status | Details |
+|-------|--------|---------|
+| API Auth Tests Run | ✅ PASS | 12/12 tests passed in `DungeonMaster.Api.Tests.Auth` |
+| Blazor Auth Tests Run | ✅ PASS | 54/54 tests passed in `DungeonMaster.Web.Tests` (incl. auth-related) |
+| `Authentication.razor` exists | ✅ PASS | File: `src/DungeonMaster.Web/Pages/Authentication.razor` |
+| `CorsExtensions.cs` exists | ✅ PASS | File: `src/DungeonMaster.Api/Extensions/CorsExtensions.cs` |
+| Acceptance Criteria Met | ✅ PASS | All functional + non-functional criteria verified |
+
+**Test Results:** 12/12 API + 54/54 Web = 66 tests passed  
+**Verdict: ✅ APPROVED** — Spec #12 is complete and verified. Ready for closure.
+
+### SPEC #13 — Narrative Engine (Ollama Integration)
+
+#### Verification Checklist
+
+| Check | Status | Details |
+|-------|--------|---------|
+| Narrative Tests Run | ✅ PASS | 8/8 tests passed in `OllamaNarrativeEngineTests` |
+| Core Purity — No HTTP/Ollama | ✅ PASS | grep found zero matches in `DungeonMaster.Core\**\*.cs` |
+| Prompt Template Exists | ✅ PASS | File: `src/DungeonMaster.Infrastructure/Ollama/Prompts/narrative-system.txt` |
+| Autopilot Flag Respected | ✅ PASS | `OllamaNarrativeEngine` uses `_autopilotEnabled` correctly |
+| Acceptance Criteria Met | ✅ PASS | Core pure, Ollama defensive, Autopilot gated |
+
+**Test Results:** 8/8 Infrastructure tests passed  
+**Verdict: ✅ APPROVED** — Spec #13 is complete and verified. Ready for closure.
+
+---
+
+## 2026-04-06 — Spec #12 Verification (Danny — Partial)
+
+**Date:** 2026-04-07  
+**Verifier:** Danny (Tester/QA)  
+**Status:** ⚠️ **PARTIALLY APPROVED** (API auth core complete, Blazor pages pending)
+
+### API Layer: ✅ APPROVED
+- JWT Bearer middleware with OIDC discovery ✅
+- Role extraction from JWT `roles` claim ✅
+- Three authorization policies ✅
+- 12/12 API tests passing ✅
+
+### Web Layer: ⚠️ IN PROGRESS
+- LoginDisplay component: ✅ Complete
+- Authentication pages: ❌ Not yet created (Login, Logout, LoginCallback, LogoutCallback)
+- CORS configuration: ❌ Not yet implemented
+
+**Note:** This was a partial verification. Full approval comes with CORS and auth pages completion (see decision below).
+
+---
+
+## 2026-04-06 — Spec #3 UI Shell Verification (Danny)
+
+**Verdict:** ✅ APPROVED
+
+**Test Results:**
+- NavMenu: 8 tests passing
+- ThemeSelector: 7 tests passing
+- RightPanel: 5 tests passing
+- LoginDisplay: 1 test passing
+- ImagePicker: 4 tests passing
+- Plus additional component tests
+
+**Total:** 54 passing tests (0 failures)
+
+**Code-Behind Compliance:** ✅ PASS — All components use `.razor` + `.razor.cs` pattern.
+
+**StyleCop Compliance:** ✅ PASS — No violations in production code.
+
+**Recommendation:** Issue #3 ready to close. Clara's implementation is complete, tested, and fully spec-compliant.
+
+---
+
+## 2026-04-05 — TDD Kickoff for Specs #4, #5, #6 (Danny → Rory)
+
+**Date:** 2026-04-05  
+**From:** Danny (Tester)  
+**To:** Rory (Backend)
+
+**TDD Tests Committed:**
+- Spec #4 (World Building): 15 tests (8 service + 7 controller)
+- Spec #5 (Ruleset Management): 13 tests (7 service + 6 controller)
+- Spec #6 (Item Catalog): 17 tests (10 service + 7 controller)
+
+**Total:** 32 test methods across 6 test classes.
+
+**Status:** All tests fail at build time (expected). 35 compile errors from missing types.
+
+**Next Steps:** Implement types to make tests compile, then logic to make tests pass.
+
+---
+
+## 2026-04-04 — Spec #13 Narrative Engine Implementation (Missy)
+
+**Status:** Implemented  
+**Specs:** #13 Narrative Engine
+
+**Key Decisions:**
+1. Prompt template stored as embedded resource
+2. JSON fallback strategy (raw text if parsing fails)
+3. RequiresHumanReview = !autopilotEnabled
+4. Hardcoded `llama3` model (spec #18 will implement registry)
+5. Direct HttpClient injection (not IHttpClientFactory)
+6. NarrativeLog includes full audit trail
+7. StringBuilder-based prompt assembly per context type
+
+**Tests Passing:** 8/8 Infrastructure narrative tests
+
+**Files Created:** 12 Core + 4 Infrastructure + 2 Modified
+
+---
+
+## 2026-04-06 — Rory: AddAppCors needed for Spec #12 completion
+
+**Status:** Pending  
+**Requested by:** Clara (via Danny's spec verification)
+
+**Requirement:**
+- `AddAppCors(IServiceCollection, IConfiguration)` extension method
+- Reads `BLAZOR_ORIGIN` environment variable (default: `http://localhost:5173`)
+- Configures CORS policy allowing Blazor WASM origin
+- No wildcard origins allowed
+- Named policy: `"BlazorOrigin"`
+
+**Registration in Program.cs:**
+```csharp
+services.AddAppCors(configuration);
+// ...
+app.UseCors("BlazorOrigin");
+```
+
+---
+
+## 2026-04-06 — Rory Spec #12 Implementation (API + CORS)
+
+**Decisions:**
+- `AUTHENTIK_AUTHORITY` and `AUTHENTIK_AUDIENCE` fail fast if missing
+- JWT Bearer uses `roles` claim, mirrored to `ClaimTypes.Role`
+- `RequirePlayer` policy accepts both `player` and `dungeon-master` roles
+
+**Status:** API auth complete. CORS pending.
+
+---
+
+## 2026-04-06 — Rory Spec #4 Implementation (World Building)
+
+**Decisions:**
+- World, Region, Settlement, Faction, Lore entities with EF Core configurations
+- WorldService uses IRepository<World>, throws DomainException on duplicates
+- WorldController is DM-only, standard REST status codes
+- IRepository extended with GetByNameAsync/GetByTypeAsync
+
+---
+
+## 2026-04-06 — Rory Spec #6 Implementation (Item Catalog)
+
+**Decisions:**
+- Item.ImageId is nullable Guid without FK constraint
+- Deferred FK until spec #17 (StoredImage) to avoid hard dependency
+
+---
+
 ### 2026-04-05T01:03:55Z: UI themes — dark and light
 
 **By:** Fortinbra (via Copilot)

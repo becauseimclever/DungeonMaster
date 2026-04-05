@@ -1,16 +1,27 @@
 using DungeonMaster.Api.Extensions;
+using DungeonMaster.Core.Items;
+using DungeonMaster.Core.Rulesets;
+using DungeonMaster.Core.WorldBuilding;
+using DungeonMaster.Infrastructure.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddAppAuthentication(builder.Configuration);
 builder.Services.AddAppAuthorization();
+builder.Services.AddControllers();
+builder.Services.AddScoped<IItemService, ItemService>();
+builder.Services.AddScoped<IRulesetService, RulesetService>();
+builder.Services.AddScoped<IWorldService, WorldService>();
 builder.Services.AddAppCors(builder.Configuration);
+builder.Services.AddWorldBuilding();
+builder.Services.AddInfrastructure(builder.Configuration);
 
 var app = builder.Build();
 
 app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
+app.MapControllers();
 
 app.Run();
 

@@ -18,6 +18,18 @@ public interface IRepository<T>
     /// <returns>A read-only list of all entities.</returns>
     Task<IReadOnlyList<T>> GetAllAsync(CancellationToken cancellationToken = default);
 
+    /// <summary>Gets an entity by its name.</summary>
+    /// <param name="name">The entity name.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The entity, or <c>null</c> if not found.</returns>
+    Task<T?> GetByNameAsync(string name, CancellationToken cancellationToken = default);
+
+    /// <summary>Gets entities by a type discriminator.</summary>
+    /// <param name="type">The discriminator type.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>A read-only list of entities matching the type.</returns>
+    Task<IReadOnlyList<T>> GetByTypeAsync(string type, CancellationToken cancellationToken = default);
+
     /// <summary>Adds a new entity and persists it.</summary>
     /// <param name="entity">The entity to add.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
@@ -27,12 +39,18 @@ public interface IRepository<T>
     /// <summary>Updates an existing entity and persists the change.</summary>
     /// <param name="entity">The entity to update.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>A task representing the async operation.</returns>
-    Task UpdateAsync(T entity, CancellationToken cancellationToken = default);
+    /// <returns>The updated entity.</returns>
+    Task<T> UpdateAsync(T entity, CancellationToken cancellationToken = default);
 
     /// <summary>Deletes an entity and persists the change.</summary>
-    /// <param name="entity">The entity to delete.</param>
+    /// <param name="id">The entity identifier.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>A task representing the async operation.</returns>
-    Task DeleteAsync(T entity, CancellationToken cancellationToken = default);
+    Task DeleteAsync(Guid id, CancellationToken cancellationToken = default);
+
+    /// <summary>Finds a single entity matching the specified predicate.</summary>
+    /// <param name="predicate">The filter predicate.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The first entity matching the predicate, or <c>null</c> if none match.</returns>
+    Task<T?> FindAsync(System.Linq.Expressions.Expression<Func<T, bool>> predicate, CancellationToken cancellationToken = default);
 }

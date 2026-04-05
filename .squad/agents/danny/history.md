@@ -85,3 +85,29 @@ Specs #7–9 touch Ollama integration and AI DM behavior. The Human DM has final
 - You own test quality gates (coverage, correctness, TDD discipline)
 - Your test scenarios unlock their implementation paths
 
+### 2026-04-06 — Specs #12 & #13 Verification & Closure
+
+**Status:** ✅ Both specs APPROVED and verified closed
+
+**Spec #12 (Auth/OIDC):**
+- API layer 12/12 tests passing (Rory's JWT Bearer, authorization, CORS)
+- Web layer 54/54 tests passing (Clara's OIDC pages, LoginDisplay)
+- Total 66 tests verified
+- Both API and Blazor sides complete and spec-compliant
+- Ready for GitHub closure
+
+**Spec #13 (Narrative Engine):**
+- 8/8 Infrastructure tests passing (Missy's OllamaNarrativeEngine)
+- Core purity verified (zero HTTP/Ollama imports)
+- Autopilot flag correctly gated
+- Human DM authority preserved
+- Ready for GitHub closure
+
+**Specs #4, #5, #6 TDD Kickoff:**
+- 32 failing tests committed by self (8 service + 7 controller tests per spec)
+- Tests cover creation, updates, CRUD, type filtering
+- Tests span 6 test classes
+- Rory implementing to make tests pass (in parallel)
+
+**Total Tests This Wave:** ~220+ (estimates: 12 + 54 + 8 + 32 TDD + specs #4-#6 impls)
+

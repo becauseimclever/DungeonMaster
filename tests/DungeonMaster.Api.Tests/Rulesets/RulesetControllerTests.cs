@@ -1,10 +1,10 @@
-namespace DungeonMaster.Api.Tests.Rulesets;
-
 using DungeonMaster.Api.Controllers;
 using DungeonMaster.Core.Rulesets;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using Shouldly;
+
+namespace DungeonMaster.Api.Tests.Rulesets;
 
 public class RulesetControllerTests
 {

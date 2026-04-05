@@ -120,8 +120,7 @@ public sealed class EfRepositoryTests : IDisposable
         // Act
         await using var actContext = new DungeonMasterDbContext(_options);
         var repo = new EfRepository<CharacterClass>(actContext);
-        var toDelete = await actContext.CharacterClasses.FindAsync(entityId);
-        await repo.DeleteAsync(toDelete!);
+        await repo.DeleteAsync(entityId);
 
         // Assert
         await using var verifyContext = new DungeonMasterDbContext(_options);

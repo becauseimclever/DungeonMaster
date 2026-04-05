@@ -25,6 +25,28 @@ public class EfRepository<T> : IRepository<T>
         => await _context.Set<T>().ToListAsync(cancellationToken);
 
     /// <inheritdoc/>
+    public async Task<T?> GetByNameAsync(string name, CancellationToken cancellationToken = default)
+        => await _context.Set<T>()
+            .FirstOrDefaultAsync(entity => EF.Property<string>(entity, "Name") == name, cancellationToken);
+
+    /// <inheritdoc/>
+    public async Task<IReadOnlyList<T>> GetByTypeAsync(string type, CancellationToken cancellationToken = default)
+    {
+        var itemTypeProperty = typeof(T).GetProperty("ItemType");
+        if (itemTypeProperty is not null)
+        {
+            return await _context.Set<T>()
+                .Where(entity => EF.Property<string>(entity, "ItemType") == type)
+                .ToListAsync(cancellationToken);
+        }
+
+        var entities = await _context.Set<T>().ToListAsync(cancellationToken);
+        return entities
+            .Where(entity => string.Equals(entity.GetType().Name, type, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+    }
+
+    /// <inheritdoc/>
     public async Task<T> AddAsync(T entity, CancellationToken cancellationToken = default)
     {
         await _context.Set<T>().AddAsync(entity, cancellationToken);
@@ -33,16 +55,27 @@ public class EfRepository<T> : IRepository<T>
     }
 
     /// <inheritdoc/>
-    public async Task UpdateAsync(T entity, CancellationToken cancellationToken = default)
+    public async Task<T> UpdateAsync(T entity, CancellationToken cancellationToken = default)
     {
         _context.Set<T>().Update(entity);
+        await _context.SaveChangesAsync(cancellationToken);
+        return entity;
+    }
+
+    /// <inheritdoc/>
+    public async Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        var entity = await _context.Set<T>().FindAsync([id], cancellationToken);
+        if (entity is null)
+        {
+            throw new KeyNotFoundException($"{typeof(T).Name} with id {id} was not found.");
+        }
+
+        _context.Set<T>().Remove(entity);
         await _context.SaveChangesAsync(cancellationToken);
     }
 
     /// <inheritdoc/>
-    public async Task DeleteAsync(T entity, CancellationToken cancellationToken = default)
-    {
-        _context.Set<T>().Remove(entity);
-        await _context.SaveChangesAsync(cancellationToken);
-    }
+    public async Task<T?> FindAsync(System.Linq.Expressions.Expression<Func<T, bool>> predicate, CancellationToken cancellationToken = default)
+        => await _context.Set<T>().FirstOrDefaultAsync(predicate, cancellationToken);
 }

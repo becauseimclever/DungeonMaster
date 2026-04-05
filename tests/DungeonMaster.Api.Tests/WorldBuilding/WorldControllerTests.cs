@@ -1,10 +1,10 @@
-namespace DungeonMaster.Api.Tests.WorldBuilding;
-
 using DungeonMaster.Api.Controllers;
 using DungeonMaster.Core.WorldBuilding;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using Shouldly;
+
+namespace DungeonMaster.Api.Tests.WorldBuilding;
 
 public class WorldControllerTests
 {
@@ -26,7 +26,7 @@ public class WorldControllerTests
         {
             Id = worldId,
             Name = "Gallanthia",
-            Description = "A world of magic and wonder"
+            Description = "A world of magic and wonder",
         };
 
         _worldService.Setup(s => s.GetWorldAsync(worldId))
@@ -65,14 +65,14 @@ public class WorldControllerTests
         var command = new CreateWorldCommand
         {
             Name = "Gallanthia",
-            Description = "A world of magic and wonder"
+            Description = "A world of magic and wonder",
         };
 
         var worldDto = new WorldDto
         {
             Id = Guid.NewGuid(),
             Name = command.Name,
-            Description = command.Description
+            Description = command.Description,
         };
 
         _worldService.Setup(s => s.CreateWorldAsync(command))
@@ -96,7 +96,7 @@ public class WorldControllerTests
         var command = new CreateWorldCommand
         {
             Name = string.Empty,
-            Description = "Invalid world"
+            Description = "Invalid world",
         };
 
         _controller.ModelState.AddModelError("Name", "Name is required");
@@ -116,14 +116,14 @@ public class WorldControllerTests
         var command = new UpdateWorldCommand
         {
             Id = worldId,
-            Description = "Updated description"
+            Description = "Updated description",
         };
 
         var worldDto = new WorldDto
         {
             Id = worldId,
             Name = "Gallanthia",
-            Description = command.Description
+            Description = command.Description,
         };
 
         _worldService.Setup(s => s.UpdateWorldAsync(command))

@@ -84,3 +84,40 @@
 - **MediatR:** Restricted — default NO. Implement CQRS directly without it.
 - **StyleCop:** Latest beta. SA1633 (copyright headers) disabled.
 
+### 2026-04-06 — Spec #12 API Auth + CORS Complete (commit TBD)
+
+**Status:** ✅ APPROVED and closed
+
+**Completed:** JWT Bearer middleware, authorization policies, CORS extension, OIDC discovery.
+
+**Key Results:**
+- 12/12 API auth tests passing
+- JWT validation enforces audience + issuer + lifetime + signature
+- Three authorization policies: RequireDungeonMaster, RequirePlayer, RequireAdmin
+- CORS extension reads BLAZOR_ORIGIN from config (no wildcard origins)
+- `RequirePlayer` policy accepts both `player` and `dungeon-master` roles (inheritance model)
+
+**Tests Verified:** API layer fully spec-compliant.
+
+### 2026-04-06 — Specs #4, #5, #6 In Parallel Implementation
+
+**Status:** In progress
+
+**Spec #4 (World Building):**
+- World, Region, Settlement, Faction, Lore entities with EF Core configs
+- WorldService + WorldController (DM-only)
+- Tests cover creation, updates, duplicate name prevention
+
+**Spec #5 (Ruleset Management):**
+- Ruleset, Rule, CustomRule entities
+- RulesetService + RulesetController
+- Tests cover ruleset creation, custom rule management
+
+**Spec #6 (Item Catalog):**
+- Item base class, Weapon/Armor/Spell specializations
+- ItemService + ItemController
+- Item.ImageId nullable (deferred FK to spec #17)
+- Tests cover CRUD operations, type filtering
+
+**Gate:** TDD tests committed by Danny (32 tests total). Implementation in progress to make tests pass.
+

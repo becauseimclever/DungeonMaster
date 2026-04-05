@@ -1,10 +1,10 @@
-namespace DungeonMaster.Api.Tests.Items;
-
 using DungeonMaster.Api.Controllers;
 using DungeonMaster.Core.Items;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using Shouldly;
+
+namespace DungeonMaster.Api.Tests.Items;
 
 public class ItemControllerTests
 {

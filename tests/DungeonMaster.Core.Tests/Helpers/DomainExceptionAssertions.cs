@@ -1,7 +1,7 @@
-namespace DungeonMaster.Core.Tests.Helpers;
-
 using DungeonMaster.Core.Exceptions;
 using Shouldly;
+
+namespace DungeonMaster.Core.Tests.Helpers;
 
 internal static class DomainExceptionAssertions
 {

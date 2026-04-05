@@ -19,3 +19,18 @@
 - The bot is the Dungeon Master for stories set in **Gallanthia** — a fantasy world. Tone: epic, responsive, consistent lore.
 - Testing: prompt snapshot tests with stub Ollama responses. Danny gates quality.
 - Fortinbra's goal: a Discord bot that feels like a real, engaging DM — natural language, in-character, reactive to player choices.
+
+### 2026-04-06 — Spec #13 Narrative Engine Complete (commit TBD)
+
+**Status:** ✅ APPROVED and closed
+
+**Completed:** Ollama integration with 8 passing tests, autopilot flag implementation, core purity verified.
+
+**Key Results:**
+- 8/8 Infrastructure tests passing (OllamaNarrativeEngineTests)
+- Core layer zero HTTP/Ollama imports (verified via grep)
+- Prompt template embedded as `narrative-system.txt`
+- Autopilot flag correctly respected in `RequiresHumanReview` logic
+- Human DM authority preserved (manual review required when autopilot disabled)
+
+**Next:** Implementing spec #14 (Location Engine) — will extend context model for location-specific narratives.

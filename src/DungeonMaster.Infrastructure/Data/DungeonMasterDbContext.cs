@@ -1,4 +1,5 @@
 using DungeonMaster.Core.Entities;
+using DungeonMaster.Core.Locations;
 using DungeonMaster.Infrastructure.Configurations;
 using Microsoft.EntityFrameworkCore;
 
@@ -22,6 +23,45 @@ public class DungeonMasterDbContext : DbContext
 
     /// <summary>Gets the narrative logs DbSet.</summary>
     public DbSet<NarrativeLog> NarrativeLogs => Set<NarrativeLog>();
+
+    /// <summary>Gets the rulesets DbSet.</summary>
+    public DbSet<Ruleset> Rulesets => Set<Ruleset>();
+
+    /// <summary>Gets the rules DbSet.</summary>
+    public DbSet<Rule> Rules => Set<Rule>();
+
+    /// <summary>Gets the custom rules DbSet.</summary>
+    public DbSet<CustomRule> CustomRules => Set<CustomRule>();
+
+    /// <summary>Gets the items DbSet.</summary>
+    public DbSet<Item> Items => Set<Item>();
+
+    /// <summary>Gets the worlds DbSet.</summary>
+    public DbSet<World> Worlds => Set<World>();
+
+    /// <summary>Gets the regions DbSet.</summary>
+    public DbSet<Region> Regions => Set<Region>();
+
+    /// <summary>Gets the settlements DbSet.</summary>
+    public DbSet<Settlement> Settlements => Set<Settlement>();
+
+    /// <summary>Gets the factions DbSet.</summary>
+    public DbSet<Faction> Factions => Set<Faction>();
+
+    /// <summary>Gets the lore entries DbSet.</summary>
+    public DbSet<Lore> Lores => Set<Lore>();
+
+    /// <summary>Gets the location nodes DbSet.</summary>
+    public DbSet<LocationNode> LocationNodes => Set<LocationNode>();
+
+    /// <summary>Gets the location exits DbSet.</summary>
+    public DbSet<LocationExit> LocationExits => Set<LocationExit>();
+
+    /// <summary>Gets the campaign locations DbSet.</summary>
+    public DbSet<CampaignLocation> CampaignLocations => Set<CampaignLocation>();
+
+    /// <summary>Gets the location discoveries DbSet.</summary>
+    public DbSet<LocationDiscovery> LocationDiscoveries => Set<LocationDiscovery>();
 
     /// <inheritdoc/>
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
@@ -49,6 +89,19 @@ public class DungeonMasterDbContext : DbContext
         base.OnModelCreating(modelBuilder);
         modelBuilder.ApplyConfiguration(new CharacterClassConfiguration());
         modelBuilder.ApplyConfiguration(new CharacterRaceConfiguration());
+        modelBuilder.ApplyConfiguration(new CustomRuleConfiguration());
         modelBuilder.ApplyConfiguration(new NarrativeLogConfiguration());
+        modelBuilder.ApplyConfiguration(new RuleConfiguration());
+        modelBuilder.ApplyConfiguration(new RulesetConfiguration());
+        modelBuilder.ApplyConfiguration(new ItemConfiguration());
+        modelBuilder.ApplyConfiguration(new WorldConfiguration());
+        modelBuilder.ApplyConfiguration(new RegionConfiguration());
+        modelBuilder.ApplyConfiguration(new SettlementConfiguration());
+        modelBuilder.ApplyConfiguration(new FactionConfiguration());
+        modelBuilder.ApplyConfiguration(new LoreConfiguration());
+        modelBuilder.ApplyConfiguration(new LocationNodeConfiguration());
+        modelBuilder.ApplyConfiguration(new LocationExitConfiguration());
+        modelBuilder.ApplyConfiguration(new CampaignLocationConfiguration());
+        modelBuilder.ApplyConfiguration(new LocationDiscoveryConfiguration());
     }
 }

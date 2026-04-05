@@ -1,11 +1,11 @@
-namespace DungeonMaster.Core.Tests.Rulesets;
-
 using DungeonMaster.Core.Entities;
 using DungeonMaster.Core.Repositories;
 using DungeonMaster.Core.Rulesets;
 using DungeonMaster.Core.Tests.Helpers;
 using Moq;
 using Shouldly;
+
+namespace DungeonMaster.Core.Tests.Rulesets;
 
 public class RulesetServiceTests
 {
@@ -26,14 +26,14 @@ public class RulesetServiceTests
         {
             Name = "Hardcore Campaign",
             Description = "Difficult ruleset for experienced players",
-            BaseRulesetId = Guid.NewGuid()
+            BaseRulesetId = Guid.NewGuid(),
         };
 
-        _rulesetRepository.Setup(r => r.GetByNameAsync(command.Name))
+        _rulesetRepository.Setup(r => r.GetByNameAsync(command.Name, It.IsAny<CancellationToken>()))
             .ReturnsAsync((Ruleset?)null);
 
-        _rulesetRepository.Setup(r => r.AddAsync(It.IsAny<Ruleset>()))
-            .ReturnsAsync((Ruleset rs) => rs);
+        _rulesetRepository.Setup(r => r.AddAsync(It.IsAny<Ruleset>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Ruleset rs, CancellationToken ct) => rs);
 
         // Act
         var result = await _rulesetService.CreateRulesetAsync(command);
@@ -51,16 +51,16 @@ public class RulesetServiceTests
         var existingRuleset = new Ruleset
         {
             Id = Guid.NewGuid(),
-            Name = "Hardcore Campaign"
+            Name = "Hardcore Campaign",
         };
 
         var command = new CreateRulesetCommand
         {
             Name = "Hardcore Campaign",
-            Description = "Duplicate ruleset"
+            Description = "Duplicate ruleset",
         };
 
-        _rulesetRepository.Setup(r => r.GetByNameAsync(command.Name))
+        _rulesetRepository.Setup(r => r.GetByNameAsync(command.Name, It.IsAny<CancellationToken>()))
             .ReturnsAsync(existingRuleset);
 
         // Act & Assert
@@ -78,7 +78,7 @@ public class RulesetServiceTests
         {
             Id = rulesetId,
             Name = "Hardcore Campaign",
-            Description = "Difficult ruleset"
+            Description = "Difficult ruleset",
         };
 
         _rulesetRepository.Setup(r => r.GetByIdAsync(rulesetId))
@@ -102,7 +102,7 @@ public class RulesetServiceTests
         {
             Id = rulesetId,
             Name = "Hardcore Campaign",
-            CustomRules = new List<CustomRule>()
+            CustomRules = new List<CustomRule>(),
         };
 
         var ruleCommand = new AddCustomRuleCommand
@@ -110,14 +110,14 @@ public class RulesetServiceTests
             RulesetId = rulesetId,
             Name = "Critical Fumbles",
             Description = "Rolling a 1 causes weapon damage to self",
-            RuleText = "On a natural 1 attack roll, the attacker takes weapon damage."
+            RuleText = "On a natural 1 attack roll, the attacker takes weapon damage.",
         };
 
-        _rulesetRepository.Setup(r => r.GetByIdAsync(rulesetId))
+        _rulesetRepository.Setup(r => r.GetByIdAsync(rulesetId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(ruleset);
 
-        _rulesetRepository.Setup(r => r.UpdateAsync(It.IsAny<Ruleset>()))
-            .ReturnsAsync((Ruleset rs) => rs);
+        _rulesetRepository.Setup(r => r.UpdateAsync(It.IsAny<Ruleset>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Ruleset rs, CancellationToken ct) => rs);
 
         // Act
         var result = await _rulesetService.AddCustomRuleAsync(ruleCommand);
@@ -126,7 +126,7 @@ public class RulesetServiceTests
         result.ShouldNotBeNull();
         result.Name.ShouldBe(ruleCommand.Name);
         result.RulesetId.ShouldBe(rulesetId);
-        _rulesetRepository.Verify(r => r.UpdateAsync(It.IsAny<Ruleset>()), Times.Once);
+        _rulesetRepository.Verify(r => r.UpdateAsync(It.IsAny<Ruleset>(), It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
@@ -140,14 +140,14 @@ public class RulesetServiceTests
             Id = ruleId,
             RulesetId = rulesetId,
             Name = "Critical Fumbles",
-            Description = "Old description"
+            Description = "Old description",
         };
 
         var ruleset = new Ruleset
         {
             Id = rulesetId,
             Name = "Hardcore Campaign",
-            CustomRules = new List<CustomRule> { rule }
+            CustomRules = new List<CustomRule> { rule },
         };
 
         var updateCommand = new UpdateCustomRuleCommand
@@ -155,14 +155,14 @@ public class RulesetServiceTests
             Id = ruleId,
             RulesetId = rulesetId,
             Description = "New description",
-            RuleText = "Updated rule text"
+            RuleText = "Updated rule text",
         };
 
-        _rulesetRepository.Setup(r => r.GetByIdAsync(rulesetId))
+        _rulesetRepository.Setup(r => r.GetByIdAsync(rulesetId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(ruleset);
 
-        _rulesetRepository.Setup(r => r.UpdateAsync(It.IsAny<Ruleset>()))
-            .ReturnsAsync((Ruleset rs) => rs);
+        _rulesetRepository.Setup(r => r.UpdateAsync(It.IsAny<Ruleset>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Ruleset rs, CancellationToken ct) => rs);
 
         // Act
         var result = await _rulesetService.UpdateCustomRuleAsync(updateCommand);
@@ -170,7 +170,7 @@ public class RulesetServiceTests
         // Assert
         result.ShouldNotBeNull();
         result.Description.ShouldBe(updateCommand.Description);
-        _rulesetRepository.Verify(r => r.UpdateAsync(It.IsAny<Ruleset>()), Times.Once);
+        _rulesetRepository.Verify(r => r.UpdateAsync(It.IsAny<Ruleset>(), It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
@@ -183,27 +183,27 @@ public class RulesetServiceTests
         {
             Id = ruleId,
             RulesetId = rulesetId,
-            Name = "Critical Fumbles"
+            Name = "Critical Fumbles",
         };
 
         var ruleset = new Ruleset
         {
             Id = rulesetId,
             Name = "Hardcore Campaign",
-            CustomRules = new List<CustomRule> { rule }
+            CustomRules = new List<CustomRule> { rule },
         };
 
-        _rulesetRepository.Setup(r => r.GetByIdAsync(rulesetId))
+        _rulesetRepository.Setup(r => r.GetByIdAsync(rulesetId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(ruleset);
 
-        _rulesetRepository.Setup(r => r.UpdateAsync(It.IsAny<Ruleset>()))
-            .ReturnsAsync((Ruleset rs) => rs);
+        _rulesetRepository.Setup(r => r.UpdateAsync(It.IsAny<Ruleset>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Ruleset rs, CancellationToken ct) => rs);
 
         // Act
         await _rulesetService.DeleteCustomRuleAsync(rulesetId, ruleId);
 
         // Assert
-        _rulesetRepository.Verify(r => r.UpdateAsync(It.IsAny<Ruleset>()), Times.Once);
+        _rulesetRepository.Verify(r => r.UpdateAsync(It.IsAny<Ruleset>(), It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
@@ -214,10 +214,10 @@ public class RulesetServiceTests
         {
             new Ruleset { Id = Guid.NewGuid(), Name = "Hardcore Campaign" },
             new Ruleset { Id = Guid.NewGuid(), Name = "Easy Mode" },
-            new Ruleset { Id = Guid.NewGuid(), Name = "Standard 5e" }
+            new Ruleset { Id = Guid.NewGuid(), Name = "Standard 5e" },
         };
 
-        _rulesetRepository.Setup(r => r.GetAllAsync())
+        _rulesetRepository.Setup(r => r.GetAllAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(rulesets);
 
         // Act
