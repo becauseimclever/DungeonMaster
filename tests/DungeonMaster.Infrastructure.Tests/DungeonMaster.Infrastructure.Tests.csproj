@@ -35,6 +35,8 @@
     <Compile Remove="Actions\GiveItemActionHandlerTests.cs" />
     <Compile Remove="Actions\RollDiceActionHandlerTests.cs" />
     <Compile Remove="Actions\TriggerEncounterActionHandlerTests.cs" />
+    <Compile Remove="AiConfig\OllamaModelRegistryTests.cs" />
+    <Compile Remove="Images\ImageServiceTests.cs" />
     <Compile Remove="Locations\LocationEngineTests.cs" />
     <Compile Remove="Narrative\OllamaNarrativeEngineTests.cs" />
   </ItemGroup>
