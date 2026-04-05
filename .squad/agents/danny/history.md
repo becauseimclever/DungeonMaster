@@ -214,3 +214,11 @@ Specs #7–9 touch Ollama integration and AI DM behavior. The Human DM has final
   - Core OllamaConfig: 12/12 passing
   - Infrastructure OllamaConfig: 6/6 passing
 - Issues #7 and #18 closed with confirmation comments.
+
+### 2026-04-08 — Spec #15 Verification + Spec #19 TDD Kickoff
+
+- Verified AI Action System tests (Core AiAction + Infrastructure Actions) and closed issue #15.
+- Wrote 26 failing tests for Spec #19 Enemy System:
+  - Core: EnemyServiceTests (8) + EncounterServiceTests (7)
+  - API: EnemyControllerTests (6) + EncounterControllerTests (5)
+- Decision doc: `.squad/decisions/inbox/danny-spec19-tdd.md`.
