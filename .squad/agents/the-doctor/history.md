@@ -53,6 +53,11 @@
 
 ## Learnings
 
+### 2026-04-09 — Spec #20 Audit (Specs #11–#19)
+- Authored audit spec #20 covering compliance, completion status, gaps, and next directions for specs #11–#19.
+- Key findings: AI action naming drift (Trigger vs Spawn), model config overlap (Campaign.OllamaModel vs registry), and spec #19 missing completion scaffolding.
+- Logged top findings in `.squad/decisions/inbox/doctor-spec20-audit.md` and queued issue #20 audit ticket.
+
 ### 2026-04-06 — Wave 3: Specs #11–#18 Written, ADRs Completed
 - Test infrastructure installed: xUnit, Moq, Shouldly, bUnit
 
