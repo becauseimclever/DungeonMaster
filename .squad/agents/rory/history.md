@@ -8,6 +8,34 @@
 
 ## Learnings
 
+### 2026-04-06 — Spec #4 World Building Test Fixes and Verification
+
+**Status:** ✅ Complete (all 15 tests passing)
+
+**What was done:**
+- Fixed StyleCop violations in Danny's World Building tests (SA1200, SA1413)
+- Fixed Moq setup callback signatures to match IRepository<T> method signatures (with CancellationToken parameters)
+- Verified all World Building implementation already complete (entities, services, infrastructure, API)
+
+**Test Results:**
+- WorldServiceTests: 8/8 passing
+- WorldControllerTests: 7/7 passing
+
+**Key Fix:** Moq callbacks must match method signatures exactly, including CancellationToken:
+```csharp
+// Wrong: .ReturnsAsync((World w) => w)
+// Right: .ReturnsAsync((World w, CancellationToken ct) => w)
+```
+
+**Implementation confirmed working:**
+- Core: World, Region, Settlement, Faction, Lore entities with DomainException
+- Services: IWorldService, WorldService with full CRUD + region management
+- Infrastructure: EF Core configurations, DbSet registrations
+- API: WorldController with auth policies, CORS support
+- Extensions: AddWorldBuilding(), AddAppCors() wired in Program.cs
+
+Decision file: `.squad/decisions/rory-spec4-worldbuilding.md`
+
 ### 2026-04-05 — Solution Scaffold (Spec #1)
 
 - Scaffolded complete .NET 10 solution structure: 6 source projects + 5 test project stubs = 11 total projects in `DungeonMaster.slnx`.
