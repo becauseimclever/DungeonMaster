@@ -13,7 +13,6 @@ public sealed class AiActionResultTests
     private const string SamplePayload = "Item awarded: Sword of Flames";
 
     // ── AiActionResult_Success_IsSuccessTrue ──────────────────────────────────
-
     [Fact]
     public void AiActionResult_Success_IsSuccessTrue()
     {
@@ -25,7 +24,6 @@ public sealed class AiActionResultTests
     }
 
     // ── AiActionResult_Failure_IsSuccessFalse ─────────────────────────────────
-
     [Fact]
     public void AiActionResult_Failure_IsSuccessFalse()
     {
@@ -37,7 +35,6 @@ public sealed class AiActionResultTests
     }
 
     // ── AiActionResult_Failure_ContainsErrorMessage ───────────────────────────
-
     [Fact]
     public void AiActionResult_Failure_ContainsErrorMessage()
     {
@@ -49,7 +46,6 @@ public sealed class AiActionResultTests
     }
 
     // ── AiActionResult_Success_CanContainPayload ──────────────────────────────
-
     [Fact]
     public void AiActionResult_Success_CanContainPayload()
     {

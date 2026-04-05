@@ -27,7 +27,7 @@ public class ImageServiceContractTests
             ContentType = contentType,
             FileSizeBytes = fileSize,
             StoredAt = DateTime.UtcNow,
-            GeneratedByAi = false
+            GeneratedByAi = false,
         };
 
         _mockImageService
@@ -89,7 +89,7 @@ public class ImageServiceContractTests
             ContentType = contentType,
             FileSizeBytes = fileSize,
             StoredAt = DateTime.UtcNow,
-            GeneratedByAi = false
+            GeneratedByAi = false,
         };
 
         _mockImageService
@@ -115,7 +115,7 @@ public class ImageServiceContractTests
             StoredAt = DateTime.UtcNow,
             GeneratedByAi = true,
             GenerationPrompt = prompt,
-            AiModelUsed = modelName
+            AiModelUsed = modelName,
         };
 
         _mockImageService
@@ -142,7 +142,7 @@ public class ImageServiceContractTests
             StoredAt = DateTime.UtcNow,
             GeneratedByAi = true,
             GenerationPrompt = prompt,
-            AiModelUsed = modelName
+            AiModelUsed = modelName,
         };
 
         _mockImageService
@@ -168,7 +168,7 @@ public class ImageServiceContractTests
             StoredAt = DateTime.UtcNow,
             GeneratedByAi = true,
             GenerationPrompt = prompt,
-            AiModelUsed = modelName
+            AiModelUsed = modelName,
         };
 
         _mockImageService

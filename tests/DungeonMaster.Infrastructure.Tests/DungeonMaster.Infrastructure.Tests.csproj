@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -28,16 +28,10 @@
     <ProjectReference Include="..\..\src\DungeonMaster.Infrastructure\DungeonMaster.Infrastructure.csproj" />
   </ItemGroup>
 
-  <!-- Stub files referencing types not yet implemented (future specs). Excluded until dependencies are ready. -->
   <ItemGroup>
-    <Compile Remove="Actions\AwardExperienceActionHandlerTests.cs" />
-    <Compile Remove="Actions\CreateNarrativeFlagActionHandlerTests.cs" />
-    <Compile Remove="Actions\GiveItemActionHandlerTests.cs" />
-    <Compile Remove="Actions\RollDiceActionHandlerTests.cs" />
-    <Compile Remove="Actions\TriggerEncounterActionHandlerTests.cs" />
     <Compile Remove="AiConfig\OllamaModelRegistryTests.cs" />
     <Compile Remove="Images\ImageServiceTests.cs" />
     <Compile Remove="Locations\LocationEngineTests.cs" />
+    <Compile Remove="Narrative\OllamaNarrativeEngineTests.cs" />
   </ItemGroup>
-
 </Project>

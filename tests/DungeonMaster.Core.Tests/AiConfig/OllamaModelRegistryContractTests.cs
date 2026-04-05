@@ -19,7 +19,7 @@ public class OllamaModelRegistryContractTests
         var expectedModels = new List<InstalledOllamaModel>
         {
             new("llava:latest", 4_500_000_000L, DateTime.UtcNow, true),
-            new("llama3:latest", 3_800_000_000L, DateTime.UtcNow, false)
+            new("llama3:latest", 3_800_000_000L, DateTime.UtcNow, false),
         };
 
         _mockRegistry
@@ -67,7 +67,7 @@ public class OllamaModelRegistryContractTests
             ModelName = "llama3:latest",
             IsActive = true,
             ConfiguredAt = DateTime.UtcNow,
-            ConfiguredBy = "dm-user-123"
+            ConfiguredBy = "dm-user-123",
         };
 
         _mockRegistry
@@ -113,7 +113,7 @@ public class OllamaModelRegistryContractTests
                 ModelName = "llama2:latest",
                 IsActive = true,
                 ConfiguredAt = DateTime.UtcNow.AddDays(-1),
-                ConfiguredBy = "dm-user-789"
+                ConfiguredBy = "dm-user-789",
             });
 
         _mockRegistry

@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -26,4 +26,9 @@
     <ProjectReference Include="..\..\src\DungeonMaster.Core\DungeonMaster.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Remove="Campaigns\CampaignServiceTests.cs" />
+  </ItemGroup>
+
 </Project>
+

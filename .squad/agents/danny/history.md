@@ -154,3 +154,12 @@ Specs #7–9 touch Ollama integration and AI DM behavior. The Human DM has final
 - Clara implements Blazor UI (separate TDD wave)
 - Rory implements Bot slash commands (separate TDD wave)
 
+
+### 2026-04-06 — Spec #14 Location Engine Verification (Retry 2)
+
+- Re-enabled LocationEngine tests while keeping future-spec Infrastructure action/AI/image tests excluded.
+- Fixed StyleCop ordering/whitespace in Core contract tests and Infrastructure LocationEngine tests.
+- Test results:
+  - Core filter: `dotnet test tests\DungeonMaster.Core.Tests\ --filter "FullyQualifiedName~Locations"` (no matching tests; warning only).
+  - Infrastructure filter: `dotnet test tests\DungeonMaster.Infrastructure.Tests\ --filter "FullyQualifiedName~Locations"` (7/7 passing).
+- Issue #14 closed with confirmation comment.

@@ -19,50 +19,15 @@ namespace DungeonMaster.Infrastructure.Tests.Locations;
 /// </summary>
 public sealed class LocationEngineTests
 {
-    private static readonly Guid SampleCampaignId = new("d1e2f3a4-0000-0000-0000-000000000001");
-    private static readonly Guid SampleNodeId = new("d1e2f3a4-0000-0000-0000-000000000002");
-    private static readonly Guid SampleTargetNodeId = new("d1e2f3a4-0000-0000-0000-000000000003");
-    private static readonly Guid SampleExitId = new("d1e2f3a4-0000-0000-0000-000000000004");
-
     private const string SampleLocationName = "Guard Room";
     private const string SampleDescription = "A ransacked guard post.";
     private const string SampleGeneratedDescription = "Overturned furniture and scattered armour litter the floor of this former guard post.";
     private const string SampleNarrativeText = "You push open the heavy door and step into the guard room.";
     private const string SampleFailureReasonNoExit = "There is no exit in that direction.";
-
-    // ── Helpers ──────────────────────────────────────────────────────────────
-    private static LocationNode BuildLocationNode(
-        Guid? id = null,
-        string? generatedDescription = null,
-        bool descriptionEditedByHumanDm = false) =>
-        new()
-        {
-            Id = id ?? SampleNodeId,
-            Name = SampleLocationName,
-            Description = SampleDescription,
-            GeneratedDescription = generatedDescription,
-            DescriptionEditedByHumanDm = descriptionEditedByHumanDm,
-            LocationNodeType = LocationNodeType.DungeonRoom,
-        };
-
-    private static LocationExit BuildExit(Guid fromNodeId, Guid toNodeId, Direction direction, bool isLocked = false) =>
-        new()
-        {
-            Id = SampleExitId,
-            FromNodeId = fromNodeId,
-            ToNodeId = toNodeId,
-            Direction = direction,
-            IsLocked = isLocked,
-            IsHidden = false,
-        };
-
-    private static CampaignLocation BuildCampaignLocation(Guid? currentNodeId = null) =>
-        new()
-        {
-            CampaignId = SampleCampaignId,
-            CurrentLocationNodeId = currentNodeId ?? SampleNodeId,
-            LastMovedAt = DateTimeOffset.UtcNow,
-        };
+    private static readonly Guid SampleCampaignId = new("d1e2f3a4-0000-0000-0000-000000000001");
+    private static readonly Guid SampleNodeId = new("d1e2f3a4-0000-0000-0000-000000000002");
+    private static readonly Guid SampleTargetNodeId = new("d1e2f3a4-0000-0000-0000-000000000003");
+    private static readonly Guid SampleExitId = new("d1e2f3a4-0000-0000-0000-000000000004");
 
     // ── MoveAsync_ExitExists_UpdatesCampaignLocation ─────────────────────────
     [Fact]
@@ -391,4 +356,38 @@ public sealed class LocationEngineTests
             r => r.AddAsync(It.IsAny<LocationDiscovery>(), It.IsAny<CancellationToken>()),
             Times.Never);
     }
+
+    // ── Helpers ──────────────────────────────────────────────────────────────
+    private static LocationNode BuildLocationNode(
+        Guid? id = null,
+        string? generatedDescription = null,
+        bool descriptionEditedByHumanDm = false) =>
+        new()
+        {
+            Id = id ?? SampleNodeId,
+            Name = SampleLocationName,
+            Description = SampleDescription,
+            GeneratedDescription = generatedDescription,
+            DescriptionEditedByHumanDm = descriptionEditedByHumanDm,
+            LocationNodeType = LocationNodeType.DungeonRoom,
+        };
+
+    private static LocationExit BuildExit(Guid fromNodeId, Guid toNodeId, Direction direction, bool isLocked = false) =>
+        new()
+        {
+            Id = SampleExitId,
+            FromNodeId = fromNodeId,
+            ToNodeId = toNodeId,
+            Direction = direction,
+            IsLocked = isLocked,
+            IsHidden = false,
+        };
+
+    private static CampaignLocation BuildCampaignLocation(Guid? currentNodeId = null) =>
+        new()
+        {
+            CampaignId = SampleCampaignId,
+            CurrentLocationNodeId = currentNodeId ?? SampleNodeId,
+            LastMovedAt = DateTimeOffset.UtcNow,
+        };
 }
