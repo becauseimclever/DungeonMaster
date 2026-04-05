@@ -20,3 +20,11 @@
 - CI/CD: GitHub Actions — build, test, push image.
 - Deployment Review ceremony: I review all infra changes with The Doctor and Rory before shipping.
 - Stack: .NET 10 applications. Docker compose for Pi 5.
+
+### 2026-04-04 — Library & CQRS Standards
+
+- **NuGet:** MIT/Apache 2.0 only. License audits required.
+- **Mocking:** Moq only for all unit tests.
+- **CQRS+REST:** All APIs follow CQRS + REST conventions.
+- **StyleCop:** Latest beta. SA1633 disabled.
+

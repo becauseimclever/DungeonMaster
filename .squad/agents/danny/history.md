@@ -18,3 +18,12 @@
 - I am a reviewer: I can reject work that lacks tests. Rejected work → original author locked out of the revision.
 - Stack context: .NET 10, WebAPI (xUnit + WebApplicationFactory), Blazor (bUnit), Bot commands (mock Discord.Net), Core (pure unit tests).
 - Fortinbra applies TDD pragmatically — this is not about 100% line coverage for the sake of it; it's about writing testable, confidence-giving code.
+
+### 2026-04-04 — Library & CQRS Standards
+
+- **Mocking:** Moq only — no NSubstitute, FakeItEasy.
+- **Assertions:** Shouldly or plain xUnit — no FluentAssertions.
+- **NuGet:** MIT/Apache 2.0 only. AutoMapper banned — use Mapperly (MIT).
+- **CQRS+REST:** All APIs follow CQRS (commands mutate, queries read) + REST conventions.
+- **MediatR:** Restricted — default NO. CQRS implemented directly.
+

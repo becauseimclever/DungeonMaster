@@ -18,3 +18,12 @@
 - Constructor DI everywhere. No service locator. Every service has an interface in `Core`.
 - Bot token: `DISCORD_BOT_TOKEN` env var. Ollama URL: `OLLAMA_BASE_URL` env var (default `http://localhost:11434`).
 - Fortinbra prefers pragmatic SOLID — explain violations, don't gold-plate.
+
+### 2026-04-04 — Library & CQRS Standards
+
+- **NuGet:** MIT/Apache 2.0 only. FluentAssertions and AutoMapper banned. Use Shouldly or Mapperly (MIT).
+- **Mocking:** Moq only — no NSubstitute, FakeItEasy.
+- **CQRS+REST:** All APIs follow CQRS (commands mutate, queries read) + REST conventions.
+- **MediatR:** Restricted — default NO. Implement CQRS directly without it.
+- **StyleCop:** Latest beta. SA1633 (copyright headers) disabled.
+

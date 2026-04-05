@@ -24,3 +24,12 @@
 - Filename convention: {issue-number}-{feature-slug}.md
 - Test Scenarios section is the TDD gate — Danny reads it to write failing tests first
 - Spec must be approved by The Doctor before implementation begins
+
+### 2026-04-04 — Library & CQRS Standards
+
+- **NuGet:** MIT/Apache 2.0 only. FluentAssertions and AutoMapper banned (licensing). Use Shouldly or Mapperly (MIT).
+- **MediatR:** Restricted — default NO. CQRS implemented directly without it.
+- **Mocking:** Moq only.
+- **CQRS+REST:** All APIs follow CQRS principles (commands mutate, queries read) + REST conventions.
+- **StyleCop:** Latest beta. SA1633 (copyright headers) disabled.
+
